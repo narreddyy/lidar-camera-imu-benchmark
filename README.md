@@ -114,6 +114,16 @@ SR-LIVO's RPE of 0.164 m on nya_01 comes from a 5 m jump in its first 0.35 s aft
 
 ![nya_01: RPE of every 1 m segment](results/figures/rpe_nya_01.png)
 
+### Why two algorithms fail
+
+**Ground-Fusion++ on NTU VIRAL.** It outputs a pose for only 13–17% of the LiDAR scans and ends 5.7–54 km from its start point on all 9 flights, while FAST-LIVO2 stays within 25 m. Distance is measured in each algorithm's own odometry frame, so no ground truth is needed. Cause: its LiDAR-camera sync drops the first 2 camera images per scan, which only works with a camera much faster than the LiDAR (NTU VIRAL: both 10 Hz).
+
+![Ground-Fusion++ on NTU VIRAL: distance from the start point and share of scans with a pose](results/figures/fail_gf2_ntu_viral.png)
+
+**SR-LIVO on M3DGR.** SR-LIVO starts only if the first 3 s of IMU data are still (accelerometer noise score at or below 0.6). In Dynamic01 the robot moves after 0.63 s and the first window scores 0.743, so it never starts (0 of 24 runs). A window from 5 s scores 0.139; a run started there works (ATE 0.142 m, supplementary only).
+
+![SR-LIVO on M3DGR: IMU start-up check over Dynamic01](results/figures/fail_srlivo_m3dgr.png)
+
 ## Reproduce
 
 Tested on Ubuntu 24.04 with Docker; algorithms run in an Ubuntu 20.04 + ROS Noetic container.

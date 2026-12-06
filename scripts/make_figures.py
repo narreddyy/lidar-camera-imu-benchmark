@@ -12,8 +12,13 @@ Writes to RATdata/results/figures/:
   m3dgr_conditions.png/.pdf       M3DGR ATE per condition (dynamic, occlusion, light, dark)
   rpe_<seq>.png/.pdf + .csv       RPE of every 1 m segment along the sequence (default nya_01),
                                   to show where SR-LIVO's high RPE comes from
+  fail_gf2_ntu_viral.png/.pdf     why Ground-Fusion++ fails on NTU VIRAL: distance from the start point over time
+                                  (it drifts kilometres away) and the share of LiDAR scans that give a pose
+  fail_srlivo_m3dgr.png/.pdf      why SR-LIVO fails on M3DGR: its IMU start-up check over Dynamic01
 Options: --easy-hard "m3dgr:Varying-illu01,Dark04 ntu_viral:nya_01,eee_03"   choose the sequences yourself
          --rpe-seq nya_01                                                     sequence for the RPE figure
+         --only failures                                                      make only the two failure figures
+                                                                              (they need no ground truth or bags)
 Errors are computed exactly as in evaluate_all.py (evo, SE(3) alignment, NTU prism correction).
 """
 import argparse
@@ -31,6 +36,7 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Patch
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 from evo.core import metrics, sync
 from evo.tools import file_interface
@@ -314,12 +320,138 @@ def rpe_figure(seq, runs):
         print(f"    t = {t[k]:6.1f} s   error {e[k]:.3f} m")
 
 
+# ---------------------------------------------------------------- 5. failure figures
+NTU_SEQS = ["eee_01", "eee_02", "eee_03", "nya_01", "nya_02", "nya_03", "sbs_01", "sbs_02", "sbs_03"]
+
+
+def _load_tum(alg, seq, run):
+    path = os.path.join(ev.RESULTS, alg, seq, f"run{run}_traj.tum")
+    return np.loadtxt(path, ndmin=2) if os.path.isfile(path) and os.path.getsize(path) > 0 else None
+
+
+def _metres(v, _pos=None):
+    return f"{v / 1000:g} km" if v >= 1000 else f"{v:g} m"
+
+
+def gf2_divergence_figure(runs):
+    """Ground-Fusion++ on NTU VIRAL, from the recorded trajectories only (no ground truth needed).
+    Distance from the start point = norm of the position in the algorithm's own odometry frame, which starts
+    at the first pose. FAST-LIVO2 (run 1, ATE 0.05-0.09 m against ground truth) is drawn as the working reference.
+    Share of scans = Ground-Fusion++ poses / FAST-LIVO2 poses; FAST-LIVO2 gives one pose per LiDAR scan (10 Hz)."""
+    data = []
+    for seq in NTU_SEQS:
+        g_runs = sorted(int(r["run"]) for r in runs if r["algorithm"] == "gf2" and r["sequence"] == seq)
+        f_runs = sorted(int(r["run"]) for r in runs if r["algorithm"] == "fastlivo2" and r["sequence"] == seq
+                        and r["status"] == "SUCCESS")
+        g = _load_tum("gf2", seq, g_runs[0]) if g_runs else None
+        f = _load_tum("fastlivo2", seq, f_runs[0]) if f_runs else None
+        if g is not None and f is not None:
+            data.append((seq, g, f))
+    if not data:
+        print("  skip Ground-Fusion++ figure: no NTU VIRAL trajectories")
+        return
+    floor = 0.1  # m; the log axis cannot show 0, so poses closer than this to the start are not drawn
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.9), gridspec_kw={"width_ratios": [1.7, 1]})
+    g_end, f_max, hidden, shares = [], [], 0, []
+    for seq, g, f in data:
+        t0 = f[0, 0]
+        for alg, traj in (("fastlivo2", f), ("gf2", g)):
+            d = np.linalg.norm(traj[:, 1:4], axis=1)
+            hidden += int(np.sum(d < floor))
+            ax1.plot(traj[:, 0] - t0, np.where(d < floor, np.nan, d), color=ALG_COLOR[alg], linewidth=0.9,
+                     alpha=0.8, zorder=3 if alg == "gf2" else 2)
+        g_end.append(np.linalg.norm(g[-1, 1:4]))
+        f_max.append(np.linalg.norm(f[:, 1:4], axis=1).max())
+        shares.append((seq, len(g), len(f)))
+    ax1.set_yscale("log")
+    ax1.set_ylim(floor, 2e5)
+    ax1.yaxis.set_major_locator(FixedLocator([0.1, 1, 10, 100, 1e3, 1e4, 1e5]))
+    ax1.yaxis.set_major_formatter(FuncFormatter(_metres))
+    ax1.yaxis.set_minor_locator(NullLocator())
+    ax1.set_xlabel("Time since FAST-LIVO2's first pose (s)")
+    ax1.set_ylabel("Distance from the start point")
+    ax1.grid(axis="x", visible=False)
+    xmax = max(f[-1, 0] - f[0, 0] for _, _, f in data)
+    ax1.set_xlim(0, xmax * 1.02)
+    labels = {"gf2": f"Ground-Fusion++: ends {min(g_end) / 1000:.1f}–{max(g_end) / 1000:.0f} km from the start",
+              "fastlivo2": f"FAST-LIVO2: stays within {max(f_max):.0f} m of the start"}
+    ax1.legend(handles=[plt.Line2D([], [], color=ALG_COLOR[a], linewidth=2, label=labels[a])
+                        for a in ("gf2", "fastlivo2")], loc="upper left", fontsize=8)
+    ax1.set_title(f"NTU VIRAL, all {len(data)} flights: Ground-Fusion++ drifts kilometres away",
+                  color=TEXT, loc="left")
+    y = np.arange(len(shares))[::-1]
+    pct = [100 * n_g / n_f for _, n_g, n_f in shares]
+    ax2.barh(y, pct, height=0.6, color=ALG_COLOR["gf2"], edgecolor="white", zorder=2)
+    for yi, p, (_, n_g, n_f) in zip(y, pct, shares):
+        ax2.text(p + 1.5, yi, f"{p:.0f}%  ({n_g} of {n_f})", va="center", fontsize=7.5, color=TEXT)
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([s for s, _, _ in shares])
+    ax2.set_xlim(0, 100)
+    ax2.set_xlabel("LiDAR scans that gave a Ground-Fusion++ pose (%)")
+    ax2.grid(axis="y", visible=False)
+    ax2.set_title(f"It outputs a pose for only {min(pct):.0f}–{max(pct):.0f}% of scans", color=TEXT, loc="left")
+    note = ("Distance = position in each algorithm's own odometry frame (run 1). "
+            f"Scans = FAST-LIVO2 poses (one per 10 Hz scan). {hidden} poses under {floor:g} m not drawn (log axis).")
+    fig.text(0.01, -0.04, note, fontsize=7.5, color=MUTED)
+    save(fig, "fail_gf2_ntu_viral")
+    print(f"  Ground-Fusion++ end distance {min(g_end) / 1000:.1f}-{max(g_end) / 1000:.1f} km; "
+          f"FAST-LIVO2 max {max(f_max):.1f} m; scans with a pose {min(pct):.1f}-{max(pct):.1f}%")
+
+
+# SR-LIVO's IMU start-up check on M3DGR Dynamic01 (Task 1, section 1.4.2): noise score of the accelerometer
+# in a 3 s window; SR-LIVO starts only if the first window scores <= 0.6. Computed from the
+# /livox/mid360/imu_ms2 messages of Dynamic01.bag; the robot starts moving 0.63 s into the bag.
+SRLIVO_LIMIT, ROBOT_MOVES_S, SRLIVO_WINDOW_S = 0.6, 0.63, 3.0
+SRLIVO_WINDOWS = [(0, 0.743), (1, 0.756), (2, 0.537), (3, 0.384), (5, 0.139), (10, 0.651), (20, 0.392)]
+
+
+def srlivo_init_figure(summary):
+    fig, ax = plt.subplots(figsize=(6.4, 3.4))
+    for start, score in SRLIVO_WINDOWS:
+        first = start == 0
+        ax.plot([start, start + SRLIVO_WINDOW_S], [score, score], color=ALG_COLOR["srlivo"],
+                linewidth=3 if first else 1.6, solid_capstyle="butt", zorder=3)
+        ax.scatter(start + SRLIVO_WINDOW_S / 2, score, s=34 if first else 22, zorder=4,
+                   facecolor=ALG_COLOR["srlivo"] if score > SRLIVO_LIMIT else "white",
+                   edgecolor=ALG_COLOR["srlivo"], linewidth=1.3)
+    ax.axhline(SRLIVO_LIMIT, color=MUTED, linestyle="--", linewidth=1, zorder=1)
+    ax.text(23.9, SRLIVO_LIMIT + 0.02, f"limit {SRLIVO_LIMIT:g}: start allowed below",
+            ha="right", va="bottom", fontsize=8, color=MUTED)
+    ax.axvline(ROBOT_MOVES_S, color=TEXT, linewidth=0.8, zorder=1)
+    ax.text(ROBOT_MOVES_S + 0.25, 0.04, f"robot starts moving ({ROBOT_MOVES_S:g} s)", fontsize=8, color=TEXT)
+    ax.annotate("first window, the one SR-LIVO checks:\n0.743, start refused",
+                xy=(0.3, 0.743), xytext=(5.0, 0.87), fontsize=8, color=TEXT,
+                arrowprops=dict(arrowstyle="->", color=MUTED, linewidth=0.8))
+    row = next((s for s in summary if s["algorithm"] == "srlivo" and s["sequence"] == "Dynamic01_start5s"), None)
+    extra = (f"\nrun started here: ATE {row['ate_rmse_m'].split()[0]} m" if row and row["ate_rmse_m"] != "FAILED"
+             else "")
+    ax.annotate(f"window from 5 s: 0.139{extra}", xy=(6.5, 0.139), xytext=(9.0, 0.16), fontsize=8,
+                color=TEXT, va="center", arrowprops=dict(arrowstyle="->", color=MUTED, linewidth=0.8))
+    ax.set_xlim(-0.5, 24)
+    ax.set_ylim(0, 1.0)
+    ax.set_xlabel("Time in Dynamic01 (s); each line is one 3 s window")
+    ax.set_ylabel("Accelerometer noise score")
+    ax.grid(axis="x", visible=False)
+    ax.set_title("M3DGR: SR-LIVO needs 3 s of standing still, the robot moves after 0.63 s",
+                 color=TEXT, loc="left")
+    fig.text(0.01, -0.09, "Filled dot = window above the limit, open dot = below. Result on M3DGR: 0 of 24 runs "
+             "started (8 sequences x 3).", fontsize=7.5, color=MUTED)
+    save(fig, "fail_srlivo_m3dgr")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--easy-hard", default="", help='e.g. "m3dgr:Varying-illu01,Dark04 ntu_viral:nya_01,eee_03"')
     ap.add_argument("--rpe-seq", default="nya_01")
+    ap.add_argument("--only", choices=["all", "failures"], default="all")
     args = ap.parse_args()
     runs, summary = read_csv("results_runs.csv"), read_csv("results_summary.csv")
+    if args.only == "failures":
+        print("Failure figures:")
+        gf2_divergence_figure(runs)
+        srlivo_init_figure(summary)
+        print(f"\nAll figures in {FIG}")
+        return
     if "trajectory_length_m" not in summary[0]:
         sys.exit("results_summary.csv has no trajectory length. Run the new evaluate_all.py first.")
     chosen = {}
@@ -339,6 +471,9 @@ def main():
     conditions_figure(summary)
     print(f"RPE along {args.rpe_seq}:")
     rpe_figure(args.rpe_seq, runs)
+    print("Failure figures:")
+    gf2_divergence_figure(runs)
+    srlivo_init_figure(summary)
     print(f"\nAll figures in {FIG}")
 
 

@@ -59,6 +59,16 @@ Key findings:
 
 Robustness is decided more by these implicit sensor and start-up assumptions than by scene difficulty. A benchmark on one platform alone would have hidden both failures.
 
+### The two failures in figures
+
+**Ground-Fusion++ on NTU VIRAL** (left: distance from the start point, log scale; right: share of LiDAR scans that gave a pose). Ground-Fusion++ writes a pose for 13–17% of the scans (232 poses for 1,810 scans on eee_03) and ends 5.7–54 km from its start on every flight; FAST-LIVO2 stays within 25 m. Distance is the norm of the position in each algorithm's own odometry frame (run 1), so the figure needs no ground truth; the number of scans is FAST-LIVO2's pose count (one pose per 10 Hz scan). Poses closer than 0.1 m to the start (mostly before take-off) cannot be drawn on the log axis.
+
+![Ground-Fusion++ on NTU VIRAL](../results/figures/fail_gf2_ntu_viral.png)
+
+**SR-LIVO on M3DGR** (accelerometer noise score of 3 s windows in Dynamic01). Only the first window decides whether SR-LIVO starts: it scores 0.743 (limit 0.6) because the robot moves after 0.63 s. Later still periods score lower (0.139 from 5 s), and a run started 5 s into the bag works (ATE 0.142 m over 68.3 m, supplementary). The scores were computed from Dynamic01's IMU messages (Task 1, section 1.4.2) and are stored in `make_figures.py`.
+
+![SR-LIVO on M3DGR](../results/figures/fail_srlivo_m3dgr.png)
+
 ### SR-LIVO start-up jump on nya_01
 
 | | First moments of nya_01 |
