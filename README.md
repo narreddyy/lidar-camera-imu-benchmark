@@ -18,6 +18,7 @@ Only FAST-LIVO2 works on both platforms. Each failure comes from a design assump
 | `scripts/` | Run, batch, ground-truth, evaluation, figure and table scripts |
 | `setup/` | Host check script |
 | `results/` | Result CSVs, paper tables (`tables/`), figures (`figures/`), and for every run its status file and trajectory (`<algorithm>/<sequence>/run<N>_status.txt`, `run<N>_traj.tum`) |
+| `docs/` | [PARAMETERS.md](docs/PARAMETERS.md): every parameter difference between the datasets and why; [ANALYSIS.md](docs/ANALYSIS.md): failure analysis and detailed results |
 
 Datasets, recorded rosbags and run logs are not included.
 
@@ -35,6 +36,8 @@ Changes to the authors' configs, all from dataset-published values:
 
 - **SR-LIVO on M3DGR:** point time unit set to seconds (`livox_repub` writes seconds), and IMU acceleration converted from g to m/s² by `scripts/imu_g_to_ms2.py`.
 - **Ground-Fusion++ on NTU VIRAL:** topics, LiDAR type, image size, intrinsics, LiDAR–IMU and camera–IMU extrinsics, camera time offset (`td` = −0.020 s) and `blind` = 1.0 m (same as FAST-LIVO2's official NTU config). All other parameters are the template's.
+
+Every remaining difference between an algorithm's M3DGR and NTU VIRAL configs is listed and explained in [docs/PARAMETERS.md](docs/PARAMETERS.md).
 
 ## Datasets
 
@@ -77,6 +80,8 @@ Findings:
 - **Ground-Fusion++ fails on NTU VIRAL** because its LiDAR odometry cuts frames at camera images and drops the first two images per scan (`lidarodom.cpp`, `count > 2`); with a 10 Hz camera and a 10 Hz LiDAR most scans are never processed and it diverges (1.9–15.9 km).
 - Repeats differ by at most 0.004 m in ATE; Ground-Fusion++ and SR-LIVO are deterministic.
 
+Detailed answers, with the evidence for every failure: [docs/ANALYSIS.md](docs/ANALYSIS.md).
+
 ## Reproduce
 
 Tested on Ubuntu 24.04 with Docker; algorithms run in an Ubuntu 20.04 + ROS Noetic container.
@@ -87,6 +92,8 @@ Tested on Ubuntu 24.04 with Docker; algorithms run in an Ubuntu 20.04 + ROS Noet
    bash docker/build_image.sh
    bash docker/build_ntu_layer.sh
    ```
+
+   `build_image.sh` downloads Ground-Fusion++'s third-party libraries (`thirdparty.zip`) from a Google Drive link published by the Ground-Fusion++ authors. If that link stops working, the image cannot be rebuilt from scratch; keep a copy of a built image with `docker save rat_bench:noetic | gzip > rat_bench_noetic.tar.gz` and restore it with `gunzip -c rat_bench_noetic.tar.gz | docker load`.
 
 2. **Get the data** into one folder (`RAT_DATA`) laid out as `m3dgr/<Seq>/<Seq>.bag` + `GT_<Seq>.txt` and `ntu_viral/<seq>/<seq>.bag`. `scripts/organize_m3dgr.sh` sorts and checksums M3DGR downloads; `scripts/extract_ntu_gt.py` writes the NTU VIRAL ground truth.
 
