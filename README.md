@@ -17,6 +17,7 @@ Only FAST-LIVO2 works on both platforms. Each failure comes from a design assump
 | `configs/` | Config files that differ from the authors' defaults (copied over them before each run) |
 | `scripts/` | Run, batch, ground-truth, evaluation, figure and table scripts |
 | `setup/` | Host check script |
+| `requirements.txt` | Host Python packages for evaluation, figures and tables |
 | `results/` | Result CSVs, paper tables (`tables/`), figures (`figures/`), and for every run its status file and trajectory (`<algorithm>/<sequence>/run<N>_status.txt`, `run<N>_traj.tum`) |
 | `docs/` | [PARAMETERS.md](docs/PARAMETERS.md): every parameter difference between the datasets and why; [ANALYSIS.md](docs/ANALYSIS.md): failure analysis and detailed results; [TRAJECTORIES.md](docs/TRAJECTORIES.md): trajectory figure of every sequence |
 
@@ -137,7 +138,7 @@ Tested on Ubuntu 24.04 with Docker; algorithms run in an Ubuntu 20.04 + ROS Noet
 
    `build_image.sh` downloads Ground-Fusion++'s third-party libraries (`thirdparty.zip`) from a Google Drive link published by the Ground-Fusion++ authors. If that link stops working, the image cannot be rebuilt from scratch; keep a copy of a built image with `docker save rat_bench:noetic | gzip > rat_bench_noetic.tar.gz` and restore it with `gunzip -c rat_bench_noetic.tar.gz | docker load`.
 
-2. **Get the data** into one folder (`RAT_DATA`) laid out as `m3dgr/<Seq>/<Seq>.bag` + `GT_<Seq>.txt` and `ntu_viral/<seq>/<seq>.bag`. `scripts/organize_m3dgr.sh` sorts and checksums M3DGR downloads; `scripts/extract_ntu_gt.py` writes the NTU VIRAL ground truth.
+2. **Get the data** into one folder (`RAT_DATA`) laid out as `m3dgr/<Seq>/<Seq>.bag` + `GT_<Seq>.txt` and `ntu_viral/<seq>/<seq>.bag`. `scripts/organize_m3dgr.sh` sorts and checksums M3DGR downloads; `scripts/extract_ntu_gt.py` writes the NTU VIRAL ground truth (needs `rosbags`, installed by `pip install -r requirements.txt`).
 
 3. **Run** inside the container. Copy `scripts/` into the data folder first; `docker/run_container.sh` mounts the folder in `DATA_DIR` at `/root/data` and the folder in `CONFIG_DIR` (this repository's `configs/`) at `/root/configs`:
 
@@ -153,7 +154,7 @@ Tested on Ubuntu 24.04 with Docker; algorithms run in an Ubuntu 20.04 + ROS Noet
    bash /root/data/scripts/run_batch.sh 3 "fastlivo2 srlivo gf2" ntu
    ```
 
-4. **Evaluate, then make figures and tables** on the host, with evo installed (`pip install evo numpy matplotlib pandas`):
+4. **Evaluate, then make figures and tables** on the host, after `pip install -r requirements.txt` (evo 1.38.1, numpy, matplotlib, rosbags):
 
    ```
    export RAT_DATA=/path/to/data
@@ -173,4 +174,6 @@ To re-evaluate the published trajectories without re-running anything, copy this
 
 ## Acknowledgements
 
-The algorithms belong to their authors: FAST-LIVO2 (HKU MARS Lab), SR-LIVO (Z. Yuan et al.), Ground-Fusion++ and M3DGR (Yin et al.), and NTU VIRAL (Nguyen et al.). This repository contains only the scripts, configs and results of the benchmark; see `LICENSE`.
+The algorithms belong to their authors: FAST-LIVO2 (HKU MARS Lab), SR-LIVO (Z. Yuan et al.), Ground-Fusion++ and M3DGR (Yin et al.), and NTU VIRAL (Nguyen et al.). This repository contains only the scripts, configs and results of the benchmark.
+
+**License.** The scripts, Dockerfiles and documentation written for this benchmark are under the MIT License (`LICENSE`). The configuration files in `configs/` are derived from the configurations of SR-LIVO and Ground-Fusion++ and remain under the licenses of those projects. The algorithms themselves are not included; the Dockerfiles download them from their original repositories.

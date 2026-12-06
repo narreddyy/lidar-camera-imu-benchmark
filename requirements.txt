@@ -1,0 +1,6 @@
+# Host-side Python packages for evaluation, figures, tables and NTU VIRAL ground-truth extraction
+# (the algorithms themselves run in the Docker image, see docker/)
+evo==1.38.1
+numpy
+matplotlib
+rosbags
