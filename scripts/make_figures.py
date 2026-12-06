@@ -19,6 +19,8 @@ Options: --easy-hard "m3dgr:Varying-illu01,Dark04 ntu_viral:nya_01,eee_03"   cho
          --rpe-seq nya_01                                                     sequence for the RPE figure
          --only failures                                                      make only the two failure figures
                                                                               (they need no ground truth or bags)
+         --only traj                                                          make the trajectory figure of EVERY sequence
+                                                                              (8 M3DGR + 9 NTU VIRAL; needs the ground truth)
 Errors are computed exactly as in evaluate_all.py (evo, SE(3) alignment, NTU prism correction).
 """
 import argparse
@@ -149,7 +151,8 @@ def trajectory_figure(dataset, seq, label, summary, runs):
     cb = fig.colorbar(lc, ax=axes[0].tolist(), shrink=0.85, pad=0.02)
     cb.set_label("Position error (m)")
     cb.outline.set_visible(False)
-    fig.suptitle(f"{DS_NAME[dataset]} {seq}: {label}, {length} m of path (run 1, top view)", color=TEXT, y=1.02)
+    label = f"{label}, " if label else ""
+    fig.suptitle(f"{DS_NAME[dataset]} {seq}: {label}{length} m of path (run 1, top view)", color=TEXT, y=1.02)
     save(fig, f"traj_{dataset}_{seq}")
 
 
@@ -443,13 +446,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--easy-hard", default="", help='e.g. "m3dgr:Varying-illu01,Dark04 ntu_viral:nya_01,eee_03"')
     ap.add_argument("--rpe-seq", default="nya_01")
-    ap.add_argument("--only", choices=["all", "failures"], default="all")
+    ap.add_argument("--only", choices=["all", "failures", "traj"], default="all")
     args = ap.parse_args()
     runs, summary = read_csv("results_runs.csv"), read_csv("results_summary.csv")
     if args.only == "failures":
         print("Failure figures:")
         gf2_divergence_figure(runs)
         srlivo_init_figure(summary)
+        print(f"\nAll figures in {FIG}")
+        return
+    if args.only == "traj":
+        for ds in ("m3dgr", "ntu_viral"):
+            print(f"{DS_NAME[ds]}: trajectory of every sequence")
+            named = dict(pick_easy_hard(summary, ds))  # easiest / hardest keep their label in the title
+            seqs = sorted({s["sequence"] for s in summary if s["dataset"] == ds and "_start" not in s["sequence"]})
+            for seq in seqs:
+                trajectory_figure(ds, seq, named.get(seq, ""), summary, runs)
         print(f"\nAll figures in {FIG}")
         return
     if "trajectory_length_m" not in summary[0]:

@@ -18,7 +18,7 @@ Only FAST-LIVO2 works on both platforms. Each failure comes from a design assump
 | `scripts/` | Run, batch, ground-truth, evaluation, figure and table scripts |
 | `setup/` | Host check script |
 | `results/` | Result CSVs, paper tables (`tables/`), figures (`figures/`), and for every run its status file and trajectory (`<algorithm>/<sequence>/run<N>_status.txt`, `run<N>_traj.tum`) |
-| `docs/` | [PARAMETERS.md](docs/PARAMETERS.md): every parameter difference between the datasets and why; [ANALYSIS.md](docs/ANALYSIS.md): failure analysis and detailed results |
+| `docs/` | [PARAMETERS.md](docs/PARAMETERS.md): every parameter difference between the datasets and why; [ANALYSIS.md](docs/ANALYSIS.md): failure analysis and detailed results; [TRAJECTORIES.md](docs/TRAJECTORIES.md): trajectory figure of every sequence |
 
 Datasets, recorded rosbags and run logs are not included.
 
@@ -98,7 +98,7 @@ FAST-LIVO2's error rises in darkness; Ground-Fusion++ is almost unaffected.
 
 ### Trajectories coloured by position error
 
-Top view of the easiest and hardest sequence of each dataset (run 1); ground truth dashed.
+Top view of the easiest and hardest sequence of each dataset (run 1); ground truth dashed. All 17 sequences: [docs/TRAJECTORIES.md](docs/TRAJECTORIES.md).
 
 | M3DGR, easiest: Varying-illu01 | M3DGR, hardest: Dark04 |
 | --- | --- |
