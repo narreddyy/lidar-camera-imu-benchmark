@@ -54,14 +54,14 @@ Key findings:
 | Algorithm | Assumption | Where it breaks | Evidence |
 | --- | --- | --- | --- |
 | SR-LIVO | Platform stands still for the first 3 s (IMU noise score ≤ 0.6) | M3DGR: robot moves after 0.63 s | 0/24 runs; log: "Too large noise of accelerometer". A retry bug multiplies the noise value about 98× per attempt, so it never recovers. On NTU VIRAL (the drone waits before take-off) it works, but jumps about 5 m in its first 0.35 s on nya_01 |
-| Ground-Fusion++ | Camera much faster than the LiDAR: LiDAR frames are cut at camera images and the first 2 images per scan are dropped (`lidarodom.cpp`, `getMeasureMents`, `count > 2`) | NTU VIRAL: camera 10 Hz = LiDAR 10 Hz | 0/9 runs; 237 of about 1,810 scans processed on eee_03; unprocessed points pile up; diverged by 1.9–15.9 km. Works on M3DGR (30 Hz camera) |
+| Ground-Fusion++ | Camera much faster than the LiDAR: LiDAR frames are cut at camera images and the first 2 images per scan are dropped (`lidarodom.cpp`, `getMeasureMents`, `count > 2`) | NTU VIRAL: camera 10 Hz = LiDAR 10 Hz | 0/9 runs; 237 of about 1,810 scans processed on eee_03; unprocessed points pile up; diverged (ATE RMSE 1.9–15.9 km against ground truth; 5.7–54 km from its start point at the end). Works on M3DGR (30 Hz camera) |
 | FAST-LIVO2 | Dataset-specific timing (LiDAR time offset, Ouster point order) | The M3DGR-adapted build lacks the NTU VIRAL settings | Official release with its NTU config used; 67/67 runs succeeded |
 
 Robustness is decided more by these implicit sensor and start-up assumptions than by scene difficulty. A benchmark on one platform alone would have hidden both failures.
 
 ### The two failures in figures
 
-**Ground-Fusion++ on NTU VIRAL** (left: distance from the start point, log scale; right: share of LiDAR scans that gave a pose). Ground-Fusion++ writes a pose for 13–17% of the scans (232 poses for 1,810 scans on eee_03) and ends 5.7–54 km from its start on every flight; FAST-LIVO2 stays within 25 m. Distance is the norm of the position in each algorithm's own odometry frame (run 1), so the figure needs no ground truth; the number of scans is FAST-LIVO2's pose count (one pose per 10 Hz scan). Poses closer than 0.1 m to the start (mostly before take-off) cannot be drawn on the log axis.
+**Ground-Fusion++ on NTU VIRAL** (left: distance from the start point, log scale; right: share of LiDAR scans that gave a pose). Ground-Fusion++ writes a pose for 13–17% of the scans (232 poses for 1,810 scans on eee_03) and ends 5.7–54 km from its start on every flight; FAST-LIVO2 stays within 25 m. Against ground truth its ATE RMSE is 1.9 km (eee_03) to 15.9 km (sbs_01); the two numbers measure different things (error after alignment vs. distance from the start). The scan counts come from different places: 237 scans processed (Ground-Fusion++ log) and 232 poses written (recorded trajectory). Distance is the norm of the position in each algorithm's own odometry frame (run 1), so the figure needs no ground truth; the number of scans is FAST-LIVO2's pose count (one pose per 10 Hz scan). Poses closer than 0.1 m to the start (mostly before take-off) cannot be drawn on the log axis.
 
 ![Ground-Fusion++ on NTU VIRAL](../results/figures/fail_gf2_ntu_viral.png)
 

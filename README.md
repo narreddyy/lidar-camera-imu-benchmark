@@ -73,7 +73,7 @@ Findings:
 
 - **Darkness** is the only M3DGR condition that clearly hurts: FAST-LIVO2's ATE rises to 0.167 m (vs 0.129–0.140 m), Ground-Fusion++ stays at 0.091–0.096 m.
 - **SR-LIVO fails on M3DGR** because its IMU initialisation needs 3 s of standing still and the robot moves after about 0.6 s. On NTU VIRAL it starts, but jumps about 5 m in its first 0.35 s on nya_01 (RPE 0.164 m; 0.039 m without the first second).
-- **Ground-Fusion++ fails on NTU VIRAL** because its LiDAR odometry cuts frames at camera images and drops the first two images per scan (`lidarodom.cpp`, `count > 2`); with a 10 Hz camera and a 10 Hz LiDAR most scans are never processed and it diverges (1.9–15.9 km).
+- **Ground-Fusion++ fails on NTU VIRAL** because its LiDAR odometry cuts frames at camera images and drops the first two images per scan (`lidarodom.cpp`, `count > 2`); with a 10 Hz camera and a 10 Hz LiDAR most scans are never processed and it diverges (ATE RMSE 1.9–15.9 km against ground truth).
 - Repeats differ by at most 0.004 m in ATE; Ground-Fusion++ and SR-LIVO are deterministic.
 
 Detailed answers, with the evidence for every failure: [docs/ANALYSIS.md](docs/ANALYSIS.md).
@@ -116,7 +116,7 @@ SR-LIVO's RPE of 0.164 m on nya_01 comes from a 5 m jump in its first 0.35 s aft
 
 ### Why two algorithms fail
 
-**Ground-Fusion++ on NTU VIRAL.** It outputs a pose for only 13–17% of the LiDAR scans and ends 5.7–54 km from its start point on all 9 flights, while FAST-LIVO2 stays within 25 m. Distance is measured in each algorithm's own odometry frame, so no ground truth is needed. Cause: its LiDAR-camera sync drops the first 2 camera images per scan, which only works with a camera much faster than the LiDAR (NTU VIRAL: both 10 Hz).
+**Ground-Fusion++ on NTU VIRAL.** It outputs a pose for only 13–17% of the LiDAR scans and ends 5.7–54 km from its start point on all 9 flights (ATE RMSE 1.9–15.9 km), while FAST-LIVO2 stays within 25 m. Distance is measured in each algorithm's own odometry frame, so no ground truth is needed. Cause: its LiDAR-camera sync drops the first 2 camera images per scan, which only works with a camera much faster than the LiDAR (NTU VIRAL: both 10 Hz).
 
 ![Ground-Fusion++ on NTU VIRAL: distance from the start point and share of scans with a pose](results/figures/fail_gf2_ntu_viral.png)
 
