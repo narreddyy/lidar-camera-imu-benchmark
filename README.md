@@ -69,10 +69,6 @@ Full tables: `results/tables/` (CSV, LaTeX, Markdown). Per-run values: `results/
 | NTU VIRAL | Ground-Fusion++ | 0/9 | failed | – | – |
 | NTU VIRAL | SR-LIVO | 27/27 | 0.083 | 0.043 | 0.054 |
 
-![M3DGR ATE per condition](results/figures/m3dgr_conditions.png)
-
-![NTU VIRAL ATE of every run](results/figures/box_ate_ntu_viral.png)
-
 Findings:
 
 - **Darkness** is the only M3DGR condition that clearly hurts: FAST-LIVO2's ATE rises to 0.167 m (vs 0.129–0.140 m), Ground-Fusion++ stays at 0.091–0.096 m.
@@ -81,6 +77,42 @@ Findings:
 - Repeats differ by at most 0.004 m in ATE; Ground-Fusion++ and SR-LIVO are deterministic.
 
 Detailed answers, with the evidence for every failure: [docs/ANALYSIS.md](docs/ANALYSIS.md).
+
+## Figures
+
+All figures are in `results/figures/` as PNG and PDF, made by `scripts/make_figures.py`. Colours are the same in every figure: FAST-LIVO2 blue, Ground-Fusion++ orange, SR-LIVO green.
+
+### ATE of every run
+
+Repeats differ by at most 0.004 m; the gap between algorithms is much larger than the run-to-run spread (y-axes zoomed).
+
+![M3DGR: ATE of every run](results/figures/box_ate_m3dgr.png)
+
+![NTU VIRAL: ATE of every run](results/figures/box_ate_ntu_viral.png)
+
+### M3DGR: ATE per condition
+
+FAST-LIVO2's error rises in darkness; Ground-Fusion++ is almost unaffected.
+
+![M3DGR: ATE per condition](results/figures/m3dgr_conditions.png)
+
+### Trajectories coloured by position error
+
+Top view of the easiest and hardest sequence of each dataset (run 1); ground truth dashed.
+
+| M3DGR, easiest: Varying-illu01 | M3DGR, hardest: Dark04 |
+| --- | --- |
+| ![Varying-illu01](results/figures/traj_m3dgr_Varying-illu01.png) | ![Dark04](results/figures/traj_m3dgr_Dark04.png) |
+
+| NTU VIRAL, easiest: eee_01 | NTU VIRAL, hardest: eee_03 |
+| --- | --- |
+| ![eee_01](results/figures/traj_ntu_viral_eee_01.png) | ![eee_03](results/figures/traj_ntu_viral_eee_03.png) |
+
+### SR-LIVO start-up jump on nya_01
+
+SR-LIVO's RPE of 0.164 m on nya_01 comes from a 5 m jump in its first 0.35 s after initialisation; without the first second it is 0.039 m.
+
+![nya_01: RPE of every 1 m segment](results/figures/rpe_nya_01.png)
 
 ## Reproduce
 

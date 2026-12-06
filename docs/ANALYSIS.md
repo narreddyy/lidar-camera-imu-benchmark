@@ -20,6 +20,10 @@ Key findings:
 - On NTU VIRAL the RPE gap is mostly nya_01: without it, SR-LIVO's mean RPE is 0.040 m and FAST-LIVO2's 0.042 m. SR-LIVO is as smooth locally (1 m segments) but drifts more globally (higher ATE on every sequence).
 - Repeatability: Ground-Fusion++ and SR-LIVO give identical results in every run (std ≤ 0.001 m); FAST-LIVO2 varies by up to 0.004 m in ATE. The gaps between the algorithms' means (0.050 m on M3DGR, 0.017 m on NTU VIRAL) are far larger than this spread, so 3 runs are enough.
 
+![M3DGR: ATE of every run](../results/figures/box_ate_m3dgr.png)
+
+![NTU VIRAL: ATE of every run](../results/figures/box_ate_ntu_viral.png)
+
 ## Q2. Degradation (M3DGR): which conditions hurt which algorithm, and why?
 
 | Condition | FAST-LIVO2 ATE (m) | Ground-Fusion++ ATE (m) |
@@ -29,10 +33,16 @@ Key findings:
 | Occlusion | 0.140 (0.131–0.149) | 0.092 |
 | Darkness | **0.167** | 0.096 |
 
+![M3DGR: ATE per condition](../results/figures/m3dgr_conditions.png)
+
 - **FAST-LIVO2 is 24% worse in darkness** than its mean over the other three conditions (0.135 m). It aligns raw image patches photometrically, so dark, low-texture images feed weaker or wrong visual updates into its filter.
 - **Changing light does not hurt FAST-LIVO2** (its best condition). It estimates camera exposure online, which likely absorbs gradual brightness changes (not tested separately).
 - **Ground-Fusion++ barely changes (0.091–0.096 m).** It relies on LiDAR first and switches to its visual subsystem only when LiDAR degrades; light does not affect LiDAR.
 - Dynamic objects and occlusion have a small effect on both; Occlusion01 is harder than Occlusion02 for FAST-LIVO2 (0.149 vs 0.131 m).
+
+| Easiest: Varying-illu01 | Hardest: Dark04 |
+| --- | --- |
+| ![Varying-illu01](../results/figures/traj_m3dgr_Varying-illu01.png) | ![Dark04](../results/figures/traj_m3dgr_Dark04.png) |
 
 ## Q3. Platform: does the ranking change between ground robot and drone, and why?
 
@@ -57,7 +67,9 @@ Robustness is decided more by these implicit sensor and start-up assumptions tha
 | FAST-LIVO2 | Steps of 0.002 m |
 | SR-LIVO | Steps of 1.52, 1.42, 0.84 and 0.56 m every 0.05 s right after initialisation, then normal |
 
-SR-LIVO's nya_01 RPE is 0.164 m with the jump and 0.039 m without the first second. The jump repeats in all 3 runs. It is kept in the main table (runs are never trimmed); its ATE stays normal (0.064 m) because only a few of its 7,834 poses are affected. See `results/figures/rpe_nya_01.png`.
+SR-LIVO's nya_01 RPE is 0.164 m with the jump and 0.039 m without the first second. The jump repeats in all 3 runs. It is kept in the main table (runs are never trimmed); its ATE stays normal (0.064 m) because only a few of its 7,834 poses are affected.
+
+![nya_01: RPE of every 1 m segment](../results/figures/rpe_nya_01.png)
 
 ## Q5. Evaluation method: how much do the choices change the numbers?
 
