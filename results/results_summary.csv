@@ -1,0 +1,53 @@
+dataset,algorithm,sequence,successful_runs,trajectory_length_m,ate_rmse_m,ate_percent_of_length,rpe_rmse_1m_m,failure_reasons
+m3dgr,fastlivo2,Dark03,5/5,65.9,0.166 +- 0.000,0.25,0.067 +- 0.001,
+m3dgr,fastlivo2,Dark04,5/5,62.5,0.168 +- 0.000,0.27,0.067 +- 0.001,
+m3dgr,fastlivo2,Dynamic01,5/5,71.3,0.133 +- 0.000,0.19,0.058 +- 0.003,
+m3dgr,fastlivo2,Dynamic02,5/5,62.0,0.136 +- 0.001,0.22,0.063 +- 0.005,
+m3dgr,fastlivo2,Occlusion01,5/5,64.2,0.149 +- 0.000,0.23,0.066 +- 0.003,
+m3dgr,fastlivo2,Occlusion02,5/5,65.8,0.131 +- 0.000,0.20,0.064 +- 0.002,
+m3dgr,fastlivo2,Varying-illu01,5/5,72.2,0.127 +- 0.000,0.18,0.063 +- 0.004,
+m3dgr,fastlivo2,Varying-illu02,5/5,68.3,0.131 +- 0.001,0.19,0.066 +- 0.008,
+m3dgr,gf2,Dark03,3/3,65.6,0.096 +- 0.000,0.15,0.042 +- 0.000,
+m3dgr,gf2,Dark04,3/3,62.2,0.095 +- 0.000,0.15,0.043 +- 0.000,
+m3dgr,gf2,Dynamic01,3/3,71.1,0.092 +- 0.000,0.13,0.036 +- 0.000,
+m3dgr,gf2,Dynamic02,3/3,61.9,0.091 +- 0.000,0.15,0.033 +- 0.000,
+m3dgr,gf2,Occlusion01,3/3,64.0,0.093 +- 0.000,0.15,0.041 +- 0.000,
+m3dgr,gf2,Occlusion02,3/3,65.6,0.092 +- 0.000,0.14,0.041 +- 0.000,
+m3dgr,gf2,Varying-illu01,3/3,72.0,0.091 +- 0.001,0.13,0.038 +- 0.000,
+m3dgr,gf2,Varying-illu02,3/3,68.2,0.092 +- 0.000,0.13,0.038 +- 0.001,
+m3dgr,srlivo,Dark03,0/3,65.9,FAILED,,FAILED,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dark04,0/3,62.5,FAILED,,FAILED,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dynamic01,0/3,71.4,FAILED,,FAILED,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dynamic01_start5s,1/1,68.3,0.142,0.21,0.077,
+m3dgr,srlivo,Dynamic02,0/3,62.0,FAILED,,FAILED,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Occlusion01,0/3,64.3,FAILED,,FAILED,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Occlusion02,0/3,65.8,FAILED,,FAILED,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Varying-illu01,0/3,72.2,FAILED,,FAILED,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Varying-illu02,0/3,68.3,FAILED,,FAILED,IMU initialisation failed: no 3 s static period at the start
+ntu_viral,fastlivo2,eee_01,3/3,236.9,0.055 +- 0.002,0.02,0.039 +- 0.001,
+ntu_viral,fastlivo2,eee_02,3/3,170.9,0.058 +- 0.002,0.03,0.033 +- 0.003,
+ntu_viral,fastlivo2,eee_03,3/3,127.8,0.071 +- 0.002,0.06,0.042 +- 0.001,
+ntu_viral,fastlivo2,nya_01,3/3,160.0,0.053 +- 0.001,0.03,0.034 +- 0.000,
+ntu_viral,fastlivo2,nya_02,3/3,248.8,0.092 +- 0.002,0.04,0.055 +- 0.002,
+ntu_viral,fastlivo2,nya_03,3/3,315.2,0.083 +- 0.004,0.03,0.062 +- 0.003,
+ntu_viral,fastlivo2,sbs_01,3/3,202.1,0.065 +- 0.003,0.03,0.028 +- 0.002,
+ntu_viral,fastlivo2,sbs_02,3/3,183.3,0.060 +- 0.003,0.03,0.047 +- 0.010,
+ntu_viral,fastlivo2,sbs_03,3/3,198.3,0.058 +- 0.000,0.03,0.033 +- 0.001,
+ntu_viral,gf2,eee_01,0/1,236.9,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 4125.5 m)"
+ntu_viral,gf2,eee_02,0/1,170.9,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 9635.9 m)"
+ntu_viral,gf2,eee_03,0/1,127.8,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 1850.7 m)"
+ntu_viral,gf2,nya_01,0/1,160.0,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 2257.3 m)"
+ntu_viral,gf2,nya_02,0/1,248.8,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 3035.7 m)"
+ntu_viral,gf2,nya_03,0/1,315.3,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 3707.5 m)"
+ntu_viral,gf2,sbs_01,0/1,202.2,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 15864.8 m)"
+ntu_viral,gf2,sbs_02,0/1,183.3,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 4034.9 m)"
+ntu_viral,gf2,sbs_03,0/1,198.3,FAILED,,FAILED,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 5269.1 m)"
+ntu_viral,srlivo,eee_01,3/3,236.9,0.071 +- 0.000,0.03,0.032 +- 0.000,
+ntu_viral,srlivo,eee_02,3/3,170.9,0.072 +- 0.000,0.04,0.033 +- 0.000,
+ntu_viral,srlivo,eee_03,3/3,127.8,0.110 +- 0.000,0.09,0.044 +- 0.000,
+ntu_viral,srlivo,nya_01,3/3,160.0,0.064 +- 0.000,0.04,0.164 +- 0.000,
+ntu_viral,srlivo,nya_02,3/3,248.8,0.093 +- 0.000,0.04,0.054 +- 0.000,
+ntu_viral,srlivo,nya_03,3/3,315.2,0.103 +- 0.000,0.03,0.047 +- 0.000,
+ntu_viral,srlivo,sbs_01,3/3,202.1,0.087 +- 0.000,0.04,0.030 +- 0.000,
+ntu_viral,srlivo,sbs_02,3/3,183.3,0.074 +- 0.000,0.04,0.050 +- 0.000,
+ntu_viral,srlivo,sbs_03,3/3,198.3,0.075 +- 0.000,0.04,0.033 +- 0.000,

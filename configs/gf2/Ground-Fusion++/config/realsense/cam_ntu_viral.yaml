@@ -1,0 +1,17 @@
+%YAML:1.0
+---
+# NTU VIRAL left camera (/left/image_raw), intrinsics from the dataset calibration
+model_type: PINHOLE
+camera_name: ntu_viral_left
+image_width: 752
+image_height: 480
+distortion_parameters:
+   k1: -0.288105327549552
+   k2: 0.074578284234601
+   p1: 7.784489598138802e-04
+   p2: -2.277853975035461e-04
+projection_parameters:
+   fx: 425.0258563372763
+   fy: 426.7976260903337
+   cx: 386.0151866550880
+   cy: 241.9130336743440

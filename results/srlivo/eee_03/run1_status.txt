@@ -1,0 +1,13 @@
+result: SUCCESS
+dataset: ntu_viral
+algorithm: srlivo
+sequence: eee_03
+run: 1
+launch: sr_livo livo_ntu.launch
+topic: /Odometry_after_opt
+trajectory_messages: 3565
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: sr_livo/config/m3dgr_mid360.yaml 
+wall_time_s: 379
+date: 2026-11-29 02:32:46

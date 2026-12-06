@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{NTU VIRAL: ATE and RPE in metres (mean $\pm$ std over runs); ATE\,\% = ATE / path length $\times$ 100. Bold: lowest ATE per sequence.}
+\label{tab:ntu_viral}
+\begin{tabular}{lrrrrrrrc}
+\toprule
+ &  & \multicolumn{3}{c}{FAST-LIVO2} & \multicolumn{3}{c}{SR-LIVO} & Ground-Fusion++ \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+Sequence & Length (m) & ATE & ATE\,\% & RPE & ATE & ATE\,\% & RPE &  \\
+\midrule
+eee\_01 & 236.9 & \textbf{0.055 $\pm$ 0.002} & 0.023 & 0.039 $\pm$ 0.001 & 0.071 $\pm$ 0.000 & 0.030 & 0.032 $\pm$ 0.000 & failed$^{a}$ \\
+eee\_02 & 170.9 & \textbf{0.058 $\pm$ 0.002} & 0.034 & 0.033 $\pm$ 0.003 & 0.072 $\pm$ 0.000 & 0.042 & 0.033 $\pm$ 0.000 &  \\
+eee\_03 & 127.8 & \textbf{0.071 $\pm$ 0.002} & 0.056 & 0.042 $\pm$ 0.001 & 0.110 $\pm$ 0.000 & 0.086 & 0.044 $\pm$ 0.000 &  \\
+nya\_01 & 160.0 & \textbf{0.053 $\pm$ 0.001} & 0.033 & 0.034 $\pm$ 0.000 & 0.064 $\pm$ 0.000 & 0.040 & 0.164 $\pm$ 0.000 &  \\
+nya\_02 & 248.8 & \textbf{0.092 $\pm$ 0.002} & 0.037 & 0.055 $\pm$ 0.002 & 0.093 $\pm$ 0.000 & 0.037 & 0.054 $\pm$ 0.000 &  \\
+nya\_03 & 315.3 & \textbf{0.083 $\pm$ 0.004} & 0.026 & 0.062 $\pm$ 0.003 & 0.103 $\pm$ 0.000 & 0.033 & 0.047 $\pm$ 0.000 &  \\
+sbs\_01 & 202.2 & \textbf{0.065 $\pm$ 0.003} & 0.032 & 0.028 $\pm$ 0.002 & 0.087 $\pm$ 0.000 & 0.043 & 0.030 $\pm$ 0.000 &  \\
+sbs\_02 & 183.3 & \textbf{0.060 $\pm$ 0.003} & 0.033 & 0.047 $\pm$ 0.010 & 0.074 $\pm$ 0.000 & 0.040 & 0.050 $\pm$ 0.000 &  \\
+sbs\_03 & 198.3 & \textbf{0.058 $\pm$ 0.000} & 0.029 & 0.033 $\pm$ 0.001 & 0.075 $\pm$ 0.000 & 0.038 & 0.033 $\pm$ 0.000 &  \\
+\midrule
+Mean & 204.8 & \textbf{0.066} & 0.034 & 0.041 & 0.083 & 0.043 & 0.054 &  \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\textwidth}{\footnotesize $^{a}$\,Ground-Fusion++: its LiDAR odometry needs a camera faster than the LiDAR (both 10 Hz on NTU VIRAL); diverged by 1.9-15.9 km.}
+\end{table*}

@@ -1,0 +1,19 @@
+# Adds the OFFICIAL FAST-LIVO2 (hku-mars, commit 0d2c034) as a 4th workspace on top of rat_bench:noetic.
+# Why: NTU VIRAL needs FAST-LIVO2's official NTU_VIRAL.yaml (lidar_time_offset -0.1 s and Ouster point
+# sorting); the M3DGR-adapted build has neither. M3DGR keeps using /root/ws_fastlivo2 (unchanged).
+# Built by build_ntu_layer.sh. Only this small layer is new; the 11 GB base image is reused.
+FROM rat_bench:noetic
+SHELL ["/bin/bash", "-c"]
+ARG JOBS=6
+
+WORKDIR /root/ws_fastlivo2_official
+COPY FAST-LIVO2 src/FAST-LIVO2
+# rpg_vikit (needed by FAST-LIVO2) is taken from the M3DGR workspace that is already in the image
+RUN cp -r /root/ws_fastlivo2/src/rpg_vikit src/ && \
+    rm -rf src/FAST-LIVO2/.git && \
+    source /opt/ros/noetic/setup.bash && \
+    catkin_make -j${JOBS} -DCMAKE_BUILD_TYPE=Release && \
+    test -x devel/lib/fast_livo/fastlivo_mapping && \
+    echo 'alias use_fastlivo2_official="source /root/ws_fastlivo2_official/devel/setup.bash && echo \"official FAST-LIVO2 workspace active\""' >> /root/.bashrc
+
+WORKDIR /root

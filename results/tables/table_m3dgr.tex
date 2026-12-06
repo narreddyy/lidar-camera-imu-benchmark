@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{M3DGR: ATE and RPE in metres (mean $\pm$ std over runs); ATE\,\% = ATE / path length $\times$ 100. Bold: lowest ATE per sequence.}
+\label{tab:m3dgr}
+\begin{tabular}{lrrrrrrrc}
+\toprule
+ &  & \multicolumn{3}{c}{FAST-LIVO2} & \multicolumn{3}{c}{Ground-Fusion++} & SR-LIVO \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+Sequence & Length (m) & ATE & ATE\,\% & RPE & ATE & ATE\,\% & RPE &  \\
+\midrule
+Dynamic01 & 71.4 & 0.133 $\pm$ 0.000 & 0.186 & 0.058 $\pm$ 0.003 & \textbf{0.092 $\pm$ 0.000} & 0.129 & 0.036 $\pm$ 0.000 & failed$^{a}$ \\
+Dynamic02 & 62.0 & 0.136 $\pm$ 0.001 & 0.219 & 0.063 $\pm$ 0.005 & \textbf{0.091 $\pm$ 0.000} & 0.147 & 0.033 $\pm$ 0.000 &  \\
+Occlusion01 & 64.3 & 0.149 $\pm$ 0.000 & 0.232 & 0.066 $\pm$ 0.003 & \textbf{0.093 $\pm$ 0.000} & 0.145 & 0.041 $\pm$ 0.000 &  \\
+Occlusion02 & 65.8 & 0.131 $\pm$ 0.000 & 0.199 & 0.064 $\pm$ 0.002 & \textbf{0.092 $\pm$ 0.000} & 0.140 & 0.041 $\pm$ 0.000 &  \\
+Varying-illu01 & 72.2 & 0.127 $\pm$ 0.000 & 0.176 & 0.063 $\pm$ 0.004 & \textbf{0.091 $\pm$ 0.001} & 0.126 & 0.038 $\pm$ 0.000 &  \\
+Varying-illu02 & 68.3 & 0.131 $\pm$ 0.001 & 0.192 & 0.066 $\pm$ 0.008 & \textbf{0.092 $\pm$ 0.000} & 0.135 & 0.038 $\pm$ 0.001 &  \\
+Dark03 & 65.9 & 0.166 $\pm$ 0.000 & 0.252 & 0.067 $\pm$ 0.001 & \textbf{0.096 $\pm$ 0.000} & 0.146 & 0.042 $\pm$ 0.000 &  \\
+Dark04 & 62.5 & 0.168 $\pm$ 0.000 & 0.269 & 0.067 $\pm$ 0.001 & \textbf{0.095 $\pm$ 0.000} & 0.152 & 0.043 $\pm$ 0.000 &  \\
+\midrule
+Mean & 66.5 & 0.143 & 0.216 & 0.064 & \textbf{0.093} & 0.140 & 0.039 &  \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\textwidth}{\footnotesize $^{a}$\,SR-LIVO: IMU initialisation needs 3 s of standing still; the robot moves after about 0.6 s. Supplementary: SR-LIVO started 5\,s into Dynamic01: ATE 0.142\,m (0.21\,\%).}
+\end{table*}

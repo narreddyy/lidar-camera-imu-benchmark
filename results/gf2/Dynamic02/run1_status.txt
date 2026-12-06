@@ -1,0 +1,11 @@
+result: SUCCESS
+algorithm: gf2
+sequence: Dynamic02
+run: 1
+topic: /laser_pose
+trajectory_messages: 1487
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: none
+wall_time_s: 316
+date: 2026-11-27 10:05:29

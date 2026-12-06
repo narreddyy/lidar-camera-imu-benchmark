@@ -1,0 +1,13 @@
+result: FAILED
+dataset: m3dgr
+algorithm: srlivo
+sequence: Occlusion02
+run: 3
+launch: sr_livo livo_m3dgr_mid360.launch
+topic: /Odometry_after_opt
+trajectory_messages: 0
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: sr_livo/config/m3dgr_mid360.yaml 
+wall_time_s: 305
+date: 2026-12-01 11:37:57

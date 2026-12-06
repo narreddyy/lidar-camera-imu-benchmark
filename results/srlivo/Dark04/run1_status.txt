@@ -1,0 +1,11 @@
+result: FAILED
+algorithm: srlivo
+sequence: Dark04
+run: 1
+topic: /Odometry_after_opt
+trajectory_messages: 0
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: sr_livo/config/m3dgr_mid360.yaml 
+wall_time_s: 341
+date: 2026-11-27 12:17:21

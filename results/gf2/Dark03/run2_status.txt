@@ -1,0 +1,11 @@
+result: SUCCESS
+algorithm: gf2
+sequence: Dark03
+run: 2
+topic: /laser_pose
+trajectory_messages: 1685
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: none
+wall_time_s: 356
+date: 2026-11-28 06:23:14

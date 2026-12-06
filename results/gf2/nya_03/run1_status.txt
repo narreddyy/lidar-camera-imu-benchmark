@@ -1,0 +1,13 @@
+result: SUCCESS
+dataset: ntu_viral
+algorithm: gf2
+sequence: nya_03
+run: 1
+launch: groundfusion2 run_ntu_viral.launch
+topic: /laser_pose
+trajectory_messages: 623
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: Ground-Fusion++/lio/launch/run_ntu_viral.launch Ground-Fusion++/lio/config/ntu_viral.yaml Ground-Fusion++/config/realsense/cam_ntu_viral.yaml Ground-Fusion++/config/realsense/ntu_viral.yaml 
+wall_time_s: 888
+date: 2026-11-29 08:14:51

@@ -1,0 +1,153 @@
+dataset,algorithm,sequence,run,status,start_offset_s,poses,ate_rmse,ate_mean,ate_max,ate_std,rpe_rmse_1m,ate_rmse_no_lever,lever_arm,gt_length_m,duration_s,reason
+m3dgr,fastlivo2,Dark03,1,SUCCESS,0,3393,0.1664,0.1549,0.3185,0.0608,0.0668,,,65.9,169.6,
+m3dgr,fastlivo2,Dark03,2,SUCCESS,0,3393,0.1665,0.1552,0.3178,0.0603,0.0682,,,65.9,169.6,
+m3dgr,fastlivo2,Dark03,3,SUCCESS,0,3393,0.1666,0.1553,0.3179,0.0603,0.0652,,,65.9,169.6,
+m3dgr,fastlivo2,Dark03,4,SUCCESS,0,3393,0.1664,0.1549,0.3202,0.0609,0.0667,,,65.9,169.6,
+m3dgr,fastlivo2,Dark03,5,SUCCESS,0,3393,0.1664,0.1549,0.3211,0.0607,0.0680,,,65.9,169.6,
+m3dgr,fastlivo2,Dark04,1,SUCCESS,0,3227,0.1683,0.1572,0.3675,0.0602,0.0675,,,62.5,161.3,
+m3dgr,fastlivo2,Dark04,2,SUCCESS,0,3227,0.1686,0.1576,0.3712,0.0600,0.0682,,,62.5,161.3,
+m3dgr,fastlivo2,Dark04,3,SUCCESS,0,3227,0.1687,0.1577,0.3683,0.0599,0.0656,,,62.5,161.3,
+m3dgr,fastlivo2,Dark04,4,SUCCESS,0,3226,0.1683,0.1571,0.3691,0.0603,0.0667,,,62.5,161.3,
+m3dgr,fastlivo2,Dark04,5,SUCCESS,0,3227,0.1683,0.1572,0.3655,0.0603,0.0679,,,62.5,161.3,
+m3dgr,fastlivo2,Dynamic01,1,SUCCESS,0,3496,0.1333,0.1203,0.2964,0.0575,0.0602,,,71.3,174.8,
+m3dgr,fastlivo2,Dynamic01,2,SUCCESS,0,3496,0.1333,0.1201,0.2985,0.0579,0.0587,,,71.3,174.8,
+m3dgr,fastlivo2,Dynamic01,3,SUCCESS,0,3496,0.1331,0.1201,0.2982,0.0574,0.0578,,,71.3,174.8,
+m3dgr,fastlivo2,Dynamic01,4,SUCCESS,0,3496,0.1338,0.1206,0.2990,0.0581,0.0607,,,71.3,174.8,
+m3dgr,fastlivo2,Dynamic01,5,SUCCESS,0,3496,0.1335,0.1204,0.2967,0.0576,0.0536,,,71.3,174.8,
+m3dgr,fastlivo2,Dynamic02,1,SUCCESS,0,2997,0.1359,0.1238,0.2846,0.0560,0.0643,,,62.0,149.8,
+m3dgr,fastlivo2,Dynamic02,2,SUCCESS,0,2998,0.1364,0.1242,0.2865,0.0562,0.0625,,,62.0,149.8,
+m3dgr,fastlivo2,Dynamic02,3,SUCCESS,0,2997,0.1345,0.1226,0.2867,0.0555,0.0591,,,62.0,149.8,
+m3dgr,fastlivo2,Dynamic02,4,SUCCESS,0,2997,0.1351,0.1233,0.2865,0.0553,0.0602,,,62.0,149.8,
+m3dgr,fastlivo2,Dynamic02,5,SUCCESS,0,2997,0.1358,0.1239,0.2851,0.0557,0.0710,,,62.0,149.8,
+m3dgr,fastlivo2,Occlusion01,1,SUCCESS,0,2843,0.1488,0.1340,0.3198,0.0646,0.0634,,,64.2,142.1,
+m3dgr,fastlivo2,Occlusion01,2,SUCCESS,0,2843,0.1487,0.1340,0.3184,0.0645,0.0674,,,64.2,142.1,
+m3dgr,fastlivo2,Occlusion01,3,SUCCESS,0,2843,0.1490,0.1343,0.3169,0.0645,0.0624,,,64.2,142.1,
+m3dgr,fastlivo2,Occlusion01,4,SUCCESS,0,2843,0.1489,0.1340,0.3187,0.0648,0.0637,,,64.2,142.1,
+m3dgr,fastlivo2,Occlusion01,5,SUCCESS,0,2842,0.1486,0.1337,0.3190,0.0648,0.0708,,,64.2,142.0,
+m3dgr,fastlivo2,Occlusion02,1,SUCCESS,0,2875,0.1307,0.1188,0.2706,0.0546,0.0654,,,65.8,143.7,
+m3dgr,fastlivo2,Occlusion02,2,SUCCESS,0,2873,0.1309,0.1188,0.2720,0.0550,0.0648,,,65.8,143.6,
+m3dgr,fastlivo2,Occlusion02,3,SUCCESS,0,2874,0.1313,0.1193,0.2765,0.0549,0.0608,,,65.8,143.7,
+m3dgr,fastlivo2,Occlusion02,4,SUCCESS,0,2875,0.1309,0.1189,0.2732,0.0546,0.0638,,,65.8,143.7,
+m3dgr,fastlivo2,Occlusion02,5,SUCCESS,0,2874,0.1306,0.1186,0.2671,0.0548,0.0651,,,65.8,143.6,
+m3dgr,fastlivo2,Varying-illu01,1,SUCCESS,0,3075,0.1269,0.1153,0.3021,0.0530,0.0669,,,72.2,153.7,
+m3dgr,fastlivo2,Varying-illu01,2,SUCCESS,0,3075,0.1269,0.1153,0.3017,0.0530,0.0599,,,72.2,153.7,
+m3dgr,fastlivo2,Varying-illu01,3,SUCCESS,0,3075,0.1270,0.1155,0.3021,0.0529,0.0679,,,72.2,153.7,
+m3dgr,fastlivo2,Varying-illu01,4,SUCCESS,0,3075,0.1264,0.1149,0.2996,0.0525,0.0579,,,72.2,153.7,
+m3dgr,fastlivo2,Varying-illu01,5,SUCCESS,0,3074,0.1265,0.1151,0.3003,0.0526,0.0634,,,72.2,153.7,
+m3dgr,fastlivo2,Varying-illu02,1,SUCCESS,0,2922,0.1314,0.1201,0.2984,0.0535,0.0743,,,68.3,146.0,
+m3dgr,fastlivo2,Varying-illu02,2,SUCCESS,0,2923,0.1304,0.1187,0.3020,0.0539,0.0530,,,68.3,146.1,
+m3dgr,fastlivo2,Varying-illu02,3,SUCCESS,0,2923,0.1321,0.1201,0.3319,0.0550,0.0648,,,68.3,146.1,
+m3dgr,fastlivo2,Varying-illu02,4,SUCCESS,0,2923,0.1310,0.1196,0.3018,0.0534,0.0634,,,68.3,146.1,
+m3dgr,fastlivo2,Varying-illu02,5,SUCCESS,0,2922,0.1317,0.1203,0.2993,0.0536,0.0720,,,68.3,146.0,
+ntu_viral,fastlivo2,eee_01,1,SUCCESS,0,3983,0.0574,0.0471,0.1997,0.0329,0.0398,0.2497,-0.2937 -0.0123 -0.2731,236.9,336.1,
+ntu_viral,fastlivo2,eee_01,2,SUCCESS,0,3983,0.0552,0.0449,0.1947,0.0322,0.0372,0.2506,-0.2937 -0.0123 -0.2731,236.9,336.2,
+ntu_viral,fastlivo2,eee_01,3,SUCCESS,0,3983,0.0534,0.0436,0.1915,0.0308,0.0388,0.2488,-0.2937 -0.0123 -0.2731,236.9,336.2,
+ntu_viral,fastlivo2,eee_02,1,SUCCESS,0,3206,0.0597,0.0520,0.1892,0.0293,0.0318,0.2498,-0.2937 -0.0123 -0.2731,170.9,280.9,
+ntu_viral,fastlivo2,eee_02,2,SUCCESS,0,3206,0.0563,0.0486,0.1824,0.0285,0.0298,0.2493,-0.2937 -0.0123 -0.2731,170.9,280.9,
+ntu_viral,fastlivo2,eee_02,3,SUCCESS,0,3206,0.0571,0.0494,0.1897,0.0287,0.0359,0.2486,-0.2937 -0.0123 -0.2731,170.9,280.9,
+ntu_viral,fastlivo2,eee_03,1,SUCCESS,0,1810,0.0733,0.0632,0.2549,0.0372,0.0435,0.2582,-0.2937 -0.0123 -0.2731,127.8,150.7,
+ntu_viral,fastlivo2,eee_03,2,SUCCESS,0,1810,0.0699,0.0597,0.2406,0.0364,0.0422,0.2581,-0.2937 -0.0123 -0.2731,127.8,150.6,
+ntu_viral,fastlivo2,eee_03,3,SUCCESS,0,1810,0.0710,0.0609,0.2425,0.0366,0.0417,0.2581,-0.2937 -0.0123 -0.2731,127.8,150.7,
+ntu_viral,fastlivo2,nya_01,1,SUCCESS,0,3945,0.0538,0.0482,0.2239,0.0239,0.0339,0.2441,-0.2937 -0.0123 -0.2731,160.0,391.9,
+ntu_viral,fastlivo2,nya_01,2,SUCCESS,0,3945,0.0522,0.0470,0.2107,0.0227,0.0343,0.2439,-0.2937 -0.0123 -0.2731,160.0,391.9,
+ntu_viral,fastlivo2,nya_01,3,SUCCESS,0,3945,0.0533,0.0481,0.2265,0.0231,0.0348,0.2442,-0.2937 -0.0123 -0.2731,160.0,391.9,
+ntu_viral,fastlivo2,nya_02,1,SUCCESS,0,4283,0.0949,0.0797,0.2899,0.0516,0.0566,0.2601,-0.2937 -0.0123 -0.2731,248.8,388.1,
+ntu_viral,fastlivo2,nya_02,2,SUCCESS,0,4283,0.0904,0.0753,0.2807,0.0500,0.0536,0.2585,-0.2937 -0.0123 -0.2731,248.8,388.1,
+ntu_viral,fastlivo2,nya_02,3,SUCCESS,0,4283,0.0909,0.0757,0.2807,0.0502,0.0547,0.2587,-0.2937 -0.0123 -0.2731,248.8,388.1,
+ntu_viral,fastlivo2,nya_03,1,SUCCESS,0,4090,0.0788,0.0671,0.3150,0.0414,0.0626,0.2402,-0.2937 -0.0123 -0.2731,315.2,391.1,
+ntu_viral,fastlivo2,nya_03,2,SUCCESS,0,4090,0.0859,0.0734,0.3324,0.0447,0.0595,0.2425,-0.2937 -0.0123 -0.2731,315.2,391.2,
+ntu_viral,fastlivo2,nya_03,3,SUCCESS,0,4090,0.0854,0.0729,0.3326,0.0445,0.0648,0.2425,-0.2937 -0.0123 -0.2731,315.2,391.2,
+ntu_viral,fastlivo2,sbs_01,1,SUCCESS,0,3537,0.0612,0.0533,0.2207,0.0302,0.0265,0.2628,-0.2937 -0.0123 -0.2731,202.1,288.7,
+ntu_viral,fastlivo2,sbs_01,2,SUCCESS,0,3538,0.0669,0.0587,0.1761,0.0321,0.0299,0.2649,-0.2937 -0.0123 -0.2731,202.1,288.7,
+ntu_viral,fastlivo2,sbs_01,3,SUCCESS,0,3538,0.0661,0.0580,0.1790,0.0316,0.0267,0.2639,-0.2937 -0.0123 -0.2731,202.1,288.7,
+ntu_viral,fastlivo2,sbs_02,1,SUCCESS,0,3727,0.0563,0.0475,0.2652,0.0301,0.0352,0.2798,-0.2937 -0.0123 -0.2731,183.3,319.7,
+ntu_viral,fastlivo2,sbs_02,2,SUCCESS,0,3727,0.0592,0.0501,0.2978,0.0315,0.0527,0.2802,-0.2937 -0.0123 -0.2731,183.3,319.7,
+ntu_viral,fastlivo2,sbs_02,3,SUCCESS,0,3727,0.0632,0.0541,0.2935,0.0328,0.0540,0.2802,-0.2937 -0.0123 -0.2731,183.3,319.7,
+ntu_viral,fastlivo2,sbs_03,1,SUCCESS,0,3888,0.0575,0.0513,0.1563,0.0259,0.0340,0.2691,-0.2937 -0.0123 -0.2731,198.3,341.3,
+ntu_viral,fastlivo2,sbs_03,2,SUCCESS,0,3889,0.0576,0.0514,0.1743,0.0259,0.0322,0.2690,-0.2937 -0.0123 -0.2731,198.3,341.3,
+ntu_viral,fastlivo2,sbs_03,3,SUCCESS,0,3889,0.0575,0.0514,0.1709,0.0258,0.0332,0.2690,-0.2937 -0.0123 -0.2731,198.3,341.3,
+m3dgr,gf2,Dark03,1,SUCCESS,0,1688,0.0959,0.0955,0.1239,0.0086,0.0419,,,65.6,168.8,
+m3dgr,gf2,Dark03,2,SUCCESS,0,1685,0.0958,0.0954,0.1244,0.0085,0.0415,,,65.6,168.8,
+m3dgr,gf2,Dark03,3,SUCCESS,0,1685,0.0958,0.0954,0.1244,0.0085,0.0415,,,65.6,168.8,
+m3dgr,gf2,Dark04,1,SUCCESS,0,1603,0.0952,0.0949,0.1176,0.0075,0.0431,,,62.2,160.5,
+m3dgr,gf2,Dark04,2,SUCCESS,0,1603,0.0952,0.0949,0.1140,0.0075,0.0430,,,62.2,160.5,
+m3dgr,gf2,Dark04,3,SUCCESS,0,1603,0.0952,0.0949,0.1140,0.0075,0.0430,,,62.2,160.5,
+m3dgr,gf2,Dynamic01,1,SUCCESS,0,1736,0.0919,0.0917,0.1077,0.0058,0.0365,,,71.1,173.9,
+m3dgr,gf2,Dynamic01,2,SUCCESS,0,1734,0.0918,0.0916,0.1081,0.0060,0.0364,,,71.0,173.7,
+m3dgr,gf2,Dynamic01,3,SUCCESS,0,1736,0.0919,0.0917,0.1087,0.0060,0.0365,,,71.1,173.9,
+m3dgr,gf2,Dynamic02,1,SUCCESS,0,1487,0.0912,0.0909,0.1102,0.0071,0.0332,,,61.9,149.0,
+m3dgr,gf2,Dynamic02,2,SUCCESS,0,1487,0.0911,0.0909,0.1104,0.0072,0.0332,,,61.9,149.0,
+m3dgr,gf2,Dynamic02,3,SUCCESS,0,1487,0.0912,0.0909,0.1104,0.0071,0.0332,,,61.9,149.0,
+m3dgr,gf2,Occlusion01,1,SUCCESS,0,1411,0.0935,0.0934,0.1091,0.0044,0.0411,,,64.0,141.2,
+m3dgr,gf2,Occlusion01,2,SUCCESS,0,1411,0.0935,0.0934,0.1091,0.0044,0.0411,,,64.0,141.2,
+m3dgr,gf2,Occlusion01,3,SUCCESS,0,1411,0.0935,0.0934,0.1093,0.0043,0.0411,,,64.0,141.2,
+m3dgr,gf2,Occlusion02,1,SUCCESS,0,1429,0.0917,0.0914,0.1178,0.0074,0.0409,,,65.6,142.8,
+m3dgr,gf2,Occlusion02,2,SUCCESS,0,1429,0.0917,0.0914,0.1175,0.0074,0.0409,,,65.6,142.9,
+m3dgr,gf2,Occlusion02,3,SUCCESS,0,1429,0.0917,0.0914,0.1175,0.0074,0.0409,,,65.6,142.9,
+m3dgr,gf2,Varying-illu01,1,SUCCESS,0,1542,0.0903,0.0897,0.1289,0.0104,0.0376,,,72.0,152.9,
+m3dgr,gf2,Varying-illu01,2,SUCCESS,0,1527,0.0916,0.0915,0.1158,0.0055,0.0382,,,72.0,152.9,
+m3dgr,gf2,Varying-illu01,3,SUCCESS,0,1527,0.0917,0.0915,0.1149,0.0056,0.0382,,,72.0,152.9,
+m3dgr,gf2,Varying-illu02,1,SUCCESS,0,1470,0.0924,0.0921,0.1145,0.0080,0.0391,,,68.2,145.3,
+m3dgr,gf2,Varying-illu02,2,SUCCESS,0,1453,0.0917,0.0915,0.1130,0.0062,0.0379,,,68.2,145.3,
+m3dgr,gf2,Varying-illu02,3,SUCCESS,0,1453,0.0917,0.0915,0.1130,0.0062,0.0379,,,68.2,145.3,
+ntu_viral,gf2,eee_01,1,DIVERGED,0,652,4125.5011,3540.0819,6675.8569,2118.3909,1835.4249,4125.5785,-0.2937 -0.0123 -0.2731,236.9,333.2,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 4125.5 m)"
+ntu_viral,gf2,eee_02,1,DIVERGED,0,525,9635.8798,8331.6991,21629.0247,4840.7613,485.6971,9635.8520,-0.2937 -0.0123 -0.2731,170.8,259.1,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 9635.9 m)"
+ntu_viral,gf2,eee_03,1,DIVERGED,0,232,1850.6729,1605.4502,4375.0203,920.6085,242.6449,1850.6858,-0.2937 -0.0123 -0.2731,112.0,117.7,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 1850.7 m)"
+ntu_viral,gf2,nya_01,1,DIVERGED,0,623,2257.3122,1812.2245,5460.7739,1345.8457,648.0430,2257.3357,-0.2937 -0.0123 -0.2731,150.4,320.0,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 2257.3 m)"
+ntu_viral,gf2,nya_02,1,DIVERGED,0,716,3035.7062,2625.5071,7235.2458,1523.8848,923.5199,3035.9009,-0.2937 -0.0123 -0.2731,244.8,353.9,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 3035.7 m)"
+ntu_viral,gf2,nya_03,1,DIVERGED,0,623,3707.4721,3348.1281,6055.1103,1592.2900,767.7117,3707.5902,-0.2937 -0.0123 -0.2731,294.9,312.8,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 3707.5 m)"
+ntu_viral,gf2,sbs_01,1,DIVERGED,0,505,15864.8177,13430.2354,41086.0051,8445.1890,548.2687,15864.8100,-0.2937 -0.0123 -0.2731,188.7,255.8,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 15864.8 m)"
+ntu_viral,gf2,sbs_02,1,DIVERGED,0,568,4034.8885,3472.9339,7707.0165,2054.0338,1618.2322,4034.8407,-0.2937 -0.0123 -0.2731,157.8,265.4,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 4034.9 m)"
+ntu_viral,gf2,sbs_03,1,DIVERGED,0,622,5269.0646,4270.4650,11718.4035,3086.4494,2082.0093,5269.0288,-0.2937 -0.0123 -0.2731,194.3,324.6,"not suitable: its LIO cuts lidar frames at camera images and drops the first 2 images per scan (lidarodom.cpp getMeasureMents, count > 2); NTU VIRAL camera is 10 Hz = lidar rate, so most scans are never processed (237 of ~1810 on eee_03) and the filter diverges (ATE RMSE 5269.1 m)"
+m3dgr,srlivo,Dark03,1,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dark03,2,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dark03,3,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dark04,1,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dark04,2,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dark04,3,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dynamic01,1,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dynamic01,2,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dynamic01,3,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dynamic01_start5s,1,SUCCESS,5,5009,0.1417,0.1254,0.5098,0.0660,0.0769,,,68.3,167.1,
+m3dgr,srlivo,Dynamic02,1,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dynamic02,2,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Dynamic02,3,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Occlusion01,1,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Occlusion01,2,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Occlusion01,3,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Occlusion02,1,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Occlusion02,2,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Occlusion02,3,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Varying-illu01,1,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Varying-illu01,2,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Varying-illu01,3,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Varying-illu02,1,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Varying-illu02,2,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+m3dgr,srlivo,Varying-illu02,3,FAILED,0,0,,,,,,,,,,IMU initialisation failed: no 3 s static period at the start
+ntu_viral,srlivo,eee_01,1,SUCCESS,0,7908,0.0709,0.0636,0.2239,0.0314,0.0320,0.2014,-0.2437 -0.0123 -0.3281,236.9,336.3,
+ntu_viral,srlivo,eee_01,2,SUCCESS,0,7908,0.0709,0.0636,0.2239,0.0314,0.0320,0.2014,-0.2437 -0.0123 -0.3281,236.9,336.3,
+ntu_viral,srlivo,eee_01,3,SUCCESS,0,7908,0.0709,0.0636,0.2239,0.0314,0.0320,0.2014,-0.2437 -0.0123 -0.3281,236.9,336.3,
+ntu_viral,srlivo,eee_02,1,SUCCESS,0,6356,0.0724,0.0665,0.1813,0.0286,0.0333,0.2049,-0.2437 -0.0123 -0.3281,170.9,280.9,
+ntu_viral,srlivo,eee_02,2,SUCCESS,0,6356,0.0724,0.0665,0.1813,0.0286,0.0333,0.2049,-0.2437 -0.0123 -0.3281,170.9,280.9,
+ntu_viral,srlivo,eee_02,3,SUCCESS,0,6356,0.0724,0.0665,0.1813,0.0286,0.0333,0.2049,-0.2437 -0.0123 -0.3281,170.9,280.9,
+ntu_viral,srlivo,eee_03,1,SUCCESS,0,3565,0.1096,0.1017,0.2496,0.0408,0.0438,0.2201,-0.2437 -0.0123 -0.3281,127.8,150.7,
+ntu_viral,srlivo,eee_03,2,SUCCESS,0,3565,0.1096,0.1017,0.2496,0.0408,0.0438,0.2201,-0.2437 -0.0123 -0.3281,127.8,150.7,
+ntu_viral,srlivo,eee_03,3,SUCCESS,0,3565,0.1096,0.1017,0.2496,0.0408,0.0438,0.2201,-0.2437 -0.0123 -0.3281,127.8,150.7,
+ntu_viral,srlivo,nya_01,1,SUCCESS,0,7834,0.0639,0.0529,1.1070,0.0359,0.1636,0.2097,-0.2437 -0.0123 -0.3281,160.0,389.1,
+ntu_viral,srlivo,nya_01,2,SUCCESS,0,7834,0.0639,0.0529,1.1070,0.0359,0.1636,0.2097,-0.2437 -0.0123 -0.3281,160.0,389.1,
+ntu_viral,srlivo,nya_01,3,SUCCESS,0,7834,0.0639,0.0529,1.1070,0.0359,0.1636,0.2097,-0.2437 -0.0123 -0.3281,160.0,389.1,
+ntu_viral,srlivo,nya_02,1,SUCCESS,0,8509,0.0929,0.0802,0.3137,0.0469,0.0539,0.2134,-0.2437 -0.0123 -0.3281,248.8,388.1,
+ntu_viral,srlivo,nya_02,2,SUCCESS,0,8509,0.0929,0.0802,0.3137,0.0469,0.0539,0.2134,-0.2437 -0.0123 -0.3281,248.8,388.1,
+ntu_viral,srlivo,nya_02,3,SUCCESS,0,8509,0.0929,0.0802,0.3137,0.0469,0.0539,0.2134,-0.2437 -0.0123 -0.3281,248.8,388.1,
+ntu_viral,srlivo,nya_03,1,SUCCESS,0,8123,0.1032,0.0898,0.3422,0.0507,0.0469,0.2096,-0.2437 -0.0123 -0.3281,315.2,388.4,
+ntu_viral,srlivo,nya_03,2,SUCCESS,0,8123,0.1032,0.0898,0.3422,0.0507,0.0469,0.2096,-0.2437 -0.0123 -0.3281,315.2,388.4,
+ntu_viral,srlivo,nya_03,3,SUCCESS,0,8123,0.1032,0.0898,0.3422,0.0507,0.0469,0.2096,-0.2437 -0.0123 -0.3281,315.2,388.4,
+ntu_viral,srlivo,sbs_01,1,SUCCESS,0,7017,0.0872,0.0807,0.1920,0.0329,0.0304,0.2219,-0.2437 -0.0123 -0.3281,202.1,288.8,
+ntu_viral,srlivo,sbs_01,2,SUCCESS,0,7017,0.0872,0.0807,0.1920,0.0329,0.0304,0.2219,-0.2437 -0.0123 -0.3281,202.1,288.8,
+ntu_viral,srlivo,sbs_01,3,SUCCESS,0,7017,0.0872,0.0807,0.1920,0.0329,0.0304,0.2219,-0.2437 -0.0123 -0.3281,202.1,288.8,
+ntu_viral,srlivo,sbs_02,1,SUCCESS,0,7400,0.0739,0.0654,0.2767,0.0345,0.0499,0.2273,-0.2437 -0.0123 -0.3281,183.3,319.8,
+ntu_viral,srlivo,sbs_02,2,SUCCESS,0,7400,0.0739,0.0654,0.2767,0.0345,0.0499,0.2273,-0.2437 -0.0123 -0.3281,183.3,319.8,
+ntu_viral,srlivo,sbs_02,3,SUCCESS,0,7400,0.0739,0.0654,0.2767,0.0345,0.0499,0.2273,-0.2437 -0.0123 -0.3281,183.3,319.8,
+ntu_viral,srlivo,sbs_03,1,SUCCESS,0,7721,0.0753,0.0687,0.1948,0.0310,0.0332,0.2289,-0.2437 -0.0123 -0.3281,198.3,341.4,
+ntu_viral,srlivo,sbs_03,2,SUCCESS,0,7721,0.0753,0.0687,0.1948,0.0310,0.0332,0.2289,-0.2437 -0.0123 -0.3281,198.3,341.4,
+ntu_viral,srlivo,sbs_03,3,SUCCESS,0,7721,0.0753,0.0687,0.1948,0.0310,0.0332,0.2289,-0.2437 -0.0123 -0.3281,198.3,341.4,

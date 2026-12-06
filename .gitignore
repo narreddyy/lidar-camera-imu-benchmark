@@ -1,0 +1,16 @@
+# Datasets and large run outputs stay on the data drive
+m3dgr/
+ntu_viral/
+*.bag
+*.bag.active
+*.zip
+*.tar.gz
+results/*/*/run*_log.txt
+results/logs/
+# Docker build folders and logs
+docker/build_ctx/
+docker/build_ntu/
+docker/build_log.txt
+# Python
+__pycache__/
+*.pyc

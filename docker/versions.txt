@@ -1,0 +1,5 @@
+Built: 2026-11-20 13:48
+Image: rat_bench:noetic  sha256:a1cf13684ebfec2b626a1d224834f28d52ec6ba68d7db562ebd170d5b90e11f5
+Ground-Fusion2 commit: aa1c8dc80b05df7a536f5759d2f7725ad12015a6
+M3DGR (adapted FAST-LIVO2, SR-LIVO) commit: 5fc892c84defef42feb2418f7d38897bef40f490
+fast_livo2_official 0d2c0346107b75b59934975adec9a6eeeb913c64

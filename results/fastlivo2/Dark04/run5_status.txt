@@ -1,0 +1,11 @@
+result: SUCCESS
+algorithm: fastlivo2
+sequence: Dark04
+run: 5
+topic: /aft_mapped_to_init
+trajectory_messages: 3227
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: none
+wall_time_s: 339
+date: 2026-11-28 09:53:22

@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# Runs ONE algorithm on ONE rosbag inside the rat_bench container and records its trajectory.
+# All algorithm parameters stay at their defaults; RViz is off.
+#
+# Usage (inside the container):
+#   bash /root/data/scripts/run_sequence.sh <fastlivo2|srlivo|gf2> <bag file> [run number] [play rate] [start offset s]
+# Examples:
+#   bash /root/data/scripts/run_sequence.sh fastlivo2 /root/data/m3dgr/Dynamic01/Dynamic01.bag 1
+#   bash /root/data/scripts/run_sequence.sh srlivo /root/data/m3dgr/Dynamic01/Dynamic01.bag 1 0.5 5   (start 5 s into the bag)
+#   bash /root/data/scripts/run_sequence.sh gf2 /root/data/ntu_viral/eee_03/eee_03.bag 1
+# The dataset (M3DGR or NTU VIRAL) is detected from the bag path.
+#
+# Output in /root/results/<algorithm>/<sequence>/ :
+#   run<N>_traj.bag    recorded trajectory topic
+#   run<N>_log.txt     algorithm console output
+#   run<N>_status.txt  SUCCESS / FAILED / CRASHED and message count
+
+set -u
+
+ALG="${1:-}"; BAG="${2:-}"; RUN="${3:-1}"; RATE="${4:-0.5}"; START="${5:-0}"
+
+usage() { echo "Usage: bash run_sequence.sh <fastlivo2|srlivo|gf2> <bag file> [run number] [play rate] [start offset s]"; exit 1; }
+[ -n "$ALG" ] && [ -n "$BAG" ] || usage
+[ -f "$BAG" ] || { echo "Bag not found: $BAG"; exit 1; }
+
+# Dataset from the bag path: /root/data/m3dgr/... or /root/data/ntu_viral/...
+case "$BAG" in
+  */m3dgr/*)     DATASET=m3dgr ;;
+  */ntu_viral/*) DATASET=ntu_viral ;;
+  *) echo "Unknown dataset (bag must be under /root/data/m3dgr/ or /root/data/ntu_viral/): $BAG"; exit 1 ;;
+esac
+
+# Each algorithm uses the launch file and config its authors published for the dataset.
+# IMUCONV=1: republish the Livox IMU in m/s^2 (only SR-LIVO on M3DGR, see imu_g_to_ms2.py).
+IMUCONV=0
+case "$DATASET:$ALG" in
+  m3dgr:fastlivo2)     WS=/root/ws_fastlivo2;          PKG=fast_livo;     LAUNCH=mapping_m3dgr_mid360.launch; TOPIC=/aft_mapped_to_init; PRE="" ;;
+  m3dgr:srlivo)        WS=/root/ws_srlivo;             PKG=sr_livo;       LAUNCH=livo_m3dgr_mid360.launch;    TOPIC=/Odometry_after_opt; PRE="livox_repub mid360_repub.launch"; IMUCONV=1 ;;
+  m3dgr:gf2)           WS=/root/ws_gf2;                PKG=groundfusion2; LAUNCH=run_m3dgr.launch;            TOPIC=/laser_pose;         PRE="" ;;
+  ntu_viral:fastlivo2) WS=/root/ws_fastlivo2_official; PKG=fast_livo;     LAUNCH=mapping_ouster_ntu.launch;   TOPIC=/aft_mapped_to_init; PRE="" ;;
+  ntu_viral:srlivo)    WS=/root/ws_srlivo;             PKG=sr_livo;       LAUNCH=livo_ntu.launch;             TOPIC=/Odometry_after_opt; PRE="" ;;
+  ntu_viral:gf2)       WS=/root/ws_gf2;                PKG=groundfusion2; LAUNCH=run_ntu_viral.launch;        TOPIC=/laser_pose;         PRE="" ;;
+  *) usage ;;
+esac
+[ -d "$WS/devel" ] || { echo "Workspace $WS not found in this image."; [ "$WS" = /root/ws_fastlivo2_official ] && echo "Build it on the laptop: bash ~/Documents/RATproject/docker/build_ntu_layer.sh"; exit 1; }
+
+SEQ="$(basename "$BAG" .bag)"
+if [ "$START" = "0" ]; then OUT="/root/results/$ALG/$SEQ"; else OUT="/root/results/$ALG/${SEQ}_start${START}s"; fi
+mkdir -p "$OUT"
+LOG="$OUT/run${RUN}_log.txt"
+TRAJ="$OUT/run${RUN}_traj.bag"
+STATUS="$OUT/run${RUN}_status.txt"
+rm -f "$TRAJ" "$TRAJ.active" "$LOG" "$STATUS"
+
+# Config overrides: files in /root/configs/<alg>/ (= ~/Documents/RATproject/configs/<alg>/ on the laptop)
+# are copied over the defaults, keeping their path relative to the workspace src folder.
+# Example: /root/configs/srlivo/sr_livo/config/m3dgr_mid360.yaml -> $WS/src/sr_livo/config/m3dgr_mid360.yaml
+OVERRIDES="none"
+if [ -d "/root/configs/$ALG" ] && [ -n "$(find "/root/configs/$ALG" -type f 2>/dev/null)" ]; then
+  cp -r "/root/configs/$ALG/." "$WS/src/"
+  OVERRIDES="$(cd "/root/configs/$ALG" && find . -type f | sed 's|^\./||' | tr '\n' ' ')"
+  echo "Config overrides applied: $OVERRIDES"
+fi
+
+source /opt/ros/noetic/setup.bash
+source "$WS/devel/setup.bash"
+export MESA_GL_VERSION_OVERRIDE=3.3
+
+if rostopic list >/dev/null 2>&1; then
+  echo "A ROS master is already running in this container. Stop it (or the other run) first."
+  exit 1
+fi
+
+PIDS=()
+cleanup() {
+  for p in "${PIDS[@]}"; do kill -INT "$p" 2>/dev/null; done
+  sleep 3
+  for p in "${PIDS[@]}"; do kill -9 "$p" 2>/dev/null; done
+}
+trap cleanup EXIT
+# Ctrl+C: discard this run completely, so a batch restart runs it again
+trap 'echo; echo "Interrupted - this run is discarded."; rm -f "$STATUS" "$TRAJ" "$TRAJ.active"; exit 130' INT TERM
+
+echo "[1/5] Starting roscore"
+roscore >/dev/null 2>&1 &
+PIDS+=($!)
+for i in $(seq 1 20); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
+rosparam set use_sim_time true
+
+echo "[2/5] Starting $ALG ($PKG $LAUNCH)"
+if [ "$IMUCONV" = "1" ]; then
+  # SR-LIVO reads IMU acceleration as m/s^2, but Livox IMUs report g: republish with converted units.
+  python3 "$(dirname "$0")/imu_g_to_ms2.py" >>"$LOG" 2>&1 &
+  PIDS+=($!)
+fi
+if [ -n "$PRE" ]; then
+  roslaunch $PRE >>"$LOG" 2>&1 &
+  PIDS+=($!)
+fi
+roslaunch "$PKG" "$LAUNCH" rviz:=false >>"$LOG" 2>&1 &
+ALG_PID=$!
+PIDS+=($ALG_PID)
+sleep 8
+
+echo "[3/5] Recording $TOPIC"
+rosbag record -O "$TRAJ" "$TOPIC" __name:=traj_recorder >/dev/null 2>&1 &
+PIDS+=($!)
+sleep 2
+
+DUR=$(rosbag info -y -k duration "$BAG" 2>/dev/null | cut -d. -f1)
+echo "[4/5] Playing $SEQ from ${START} s at ${RATE}x  (bag ${DUR:-?} s, takes about $(awk -v d="${DUR:-0}" -v s="$START" -v r="$RATE" 'BEGIN{printf "%d", (d-s)/r}') s)"
+T_BEGIN=$(date +%s)
+rosbag play --clock -q -r "$RATE" -s "$START" "$BAG"
+sleep 15
+ELAPSED=$(( $(date +%s) - T_BEGIN ))
+
+echo "[5/5] Stopping and checking the result"
+ALIVE="yes"; kill -0 "$ALG_PID" 2>/dev/null || ALIVE="no"
+rosnode kill /traj_recorder >/dev/null 2>&1
+for i in $(seq 1 20); do [ -f "$TRAJ.active" ] || break; sleep 1; done
+
+MSGS=0
+[ -f "$TRAJ" ] && MSGS=$(rosbag info -y -k messages "$TRAJ" 2>/dev/null || echo 0)
+if [ "$ALIVE" = "no" ]; then RESULT="CRASHED"
+elif [ "${MSGS:-0}" -gt 10 ]; then RESULT="SUCCESS"
+else RESULT="FAILED"; fi
+
+{
+  echo "result: $RESULT"
+  echo "dataset: $DATASET"
+  echo "algorithm: $ALG"
+  echo "sequence: $SEQ"
+  echo "run: $RUN"
+  echo "launch: $PKG $LAUNCH"
+  echo "topic: $TOPIC"
+  echo "trajectory_messages: ${MSGS:-0}"
+  echo "play_rate: $RATE"
+  echo "start_offset_s: $START"
+  echo "config_overrides: $OVERRIDES"
+  echo "wall_time_s: $ELAPSED"
+  echo "date: $(date '+%Y-%m-%d %H:%M:%S')"
+} > "$STATUS"
+
+echo
+cat "$STATUS"
+[ "$RESULT" = "SUCCESS" ] || echo "Check the log: $LOG"

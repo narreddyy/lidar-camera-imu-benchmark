@@ -1,0 +1,11 @@
+result: SUCCESS
+algorithm: fastlivo2
+sequence: Dynamic02
+run: 5
+topic: /aft_mapped_to_init
+trajectory_messages: 2997
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: none
+wall_time_s: 317
+date: 2026-11-28 09:18:46

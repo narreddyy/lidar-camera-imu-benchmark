@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Summary per algorithm and dataset. ATE, ATE\,\% and RPE are means over the sequences that succeeded.}
+\label{tab:summary}
+\begin{tabular}{llrrrrr}
+\toprule
+Dataset & Algorithm & Runs & Seq. & ATE (m) & ATE\,\% & RPE (m) \\
+\midrule
+M3DGR & FAST-LIVO2 & 40/40 & 8/8 & 0.143 & 0.216 & 0.064 \\
+ & Ground-Fusion++ & 24/24 & 8/8 & 0.093 & 0.140 & 0.039 \\
+ & SR-LIVO & 0/24 & 0/8 & \multicolumn{3}{c}{failed} \\
+\midrule
+NTU VIRAL & FAST-LIVO2 & 27/27 & 9/9 & 0.066 & 0.034 & 0.041 \\
+ & Ground-Fusion++ & 0/9 & 0/9 & \multicolumn{3}{c}{failed} \\
+ & SR-LIVO & 27/27 & 9/9 & 0.083 & 0.043 & 0.054 \\
+\bottomrule
+\end{tabular}
+\end{table}

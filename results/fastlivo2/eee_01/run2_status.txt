@@ -1,0 +1,13 @@
+result: SUCCESS
+dataset: ntu_viral
+algorithm: fastlivo2
+sequence: eee_01
+run: 2
+launch: fast_livo mapping_ouster_ntu.launch
+topic: /aft_mapped_to_init
+trajectory_messages: 3983
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: none
+wall_time_s: 856
+date: 2026-11-29 09:36:49
