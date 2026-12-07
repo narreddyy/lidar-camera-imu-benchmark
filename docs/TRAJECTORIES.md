@@ -109,3 +109,10 @@ Above each figure: path length and mean ATE RMSE over all runs (from `results/re
 198.3 m of path. ATE: FAST-LIVO2 0.058 m; Ground-Fusion++ failed; SR-LIVO 0.075 m.
 
 ![sbs_03](../results/figures/traj_ntu_viral_sbs_03.png)
+
+## Supplementary: SR-LIVO started 5 s into M3DGR Dynamic01
+
+SR-LIVO fails on every M3DGR sequence from 0 s because the robot moves during its 3 s IMU start-up check (see [ANALYSIS.md](ANALYSIS.md), Q4). Started 5 s into Dynamic01, where the robot is still, it runs: ATE 0.142 m over 68.3 m (0.21 % of path), RPE 0.077 m (1 run). FAST-LIVO2 and Ground-Fusion++ are shown on the same sequence from 0 s for comparison. This run is not part of the main results, which start every run at 0 s.
+
+![Dynamic01, SR-LIVO from 5 s](../results/figures/traj_m3dgr_Dynamic01_start5s.png)
+
