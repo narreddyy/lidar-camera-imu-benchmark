@@ -10,6 +10,10 @@ What it changes (behaviour with no new config keys = the original):
      imu_parameter/init_max_gyr_var   (original MAX_GYR_VAR  0.5)
 2. Retry bug: on every failed start-up attempt the original multiplied the accelerometer variance by
    (G / |mean acc|)^2 again, so one failure made every later attempt fail too. The check now scales a copy.
+3. Crash guard: an OpenCV exception in the visual update of one camera frame (seen on M3DGR Varying-illu01
+   after 52.5 s, under changing light) terminated the whole node. The visual update of that frame is now
+   skipped and logged ("RAT: camera frame skipped"); the LiDAR-inertial pose of the frame is already
+   estimated and published. Runs without such an exception are unchanged.
 """
 import os
 import sys
@@ -68,6 +72,18 @@ def main():
          '    nh.param<double>("imu_parameter/init_max_gyr_var", MAX_GYR_VAR, 0.5);\n'
          '    std::cout << "IMU start-up check: init_time " << MIN_INI_TIME << " s, max_acc_var " << MAX_ACC_VAR\n'
          '              << ", max_gyr_var " << MAX_GYR_VAR << std::endl;\n'),
+        (lio,
+         "        img_pro->process(color_voxel_map, p_frame);\n",
+         f"        // {MARK}: an OpenCV error in one camera frame skips that frame's visual update\n"
+         "        // instead of terminating the node (the LiDAR-inertial pose is already estimated)\n"
+         "        try\n"
+         "        {\n"
+         "            img_pro->process(color_voxel_map, p_frame);\n"
+         "        }\n"
+         "        catch (cv::Exception &e)\n"
+         "        {\n"
+         '            std::cerr << "RAT: camera frame skipped after OpenCV error: " << e.what() << std::endl;\n'
+         "        }\n"),
     ]
     for path, old, new in steps:
         print(f"{os.path.relpath(path, pkg):28} {edit(path, old, new)}")
