@@ -1,0 +1,29 @@
+# Adds two TUNED workspaces on top of rat_bench:noetic. The default workspaces are NOT changed, so the
+# default results stay reproducible.
+#   /root/ws_srlivo_tuned : sr_livo patched by tuning/patch_srlivo.py   (overlay on /root/ws_srlivo)
+#   /root/ws_gf2_tuned    : groundfusion2 (lio) patched by tuning/patch_gf2.py (overlay on /root/ws_gf2)
+# Only the patched package is rebuilt; livox_ros_driver, livox_repub, vins etc. come from the default
+# workspace underneath (catkin overlay). Built by build_tuned_layer.sh.
+FROM rat_bench:noetic
+SHELL ["/bin/bash", "-c"]
+ARG JOBS=6
+COPY patch_srlivo.py patch_gf2.py /root/rat_tuning/
+
+WORKDIR /root/ws_srlivo_tuned
+RUN mkdir -p src && cp -r /root/ws_srlivo/src/sr_livo src/ && \
+    rm -rf src/sr_livo/output && mkdir -p src/sr_livo/output && \
+    python3 /root/rat_tuning/patch_srlivo.py src/sr_livo && \
+    source /root/ws_srlivo/devel/setup.bash && \
+    catkin_make -j${JOBS} -DCMAKE_BUILD_TYPE=Release && \
+    test -x devel/lib/sr_livo/livo_node
+
+# The launch file reads $(find groundfusion2)/../config/..., so the config folder is copied next to lio.
+WORKDIR /root/ws_gf2_tuned
+RUN mkdir -p "src/Ground-Fusion++" && \
+    cp -r "/root/ws_gf2/src/Ground-Fusion++/lio" "/root/ws_gf2/src/Ground-Fusion++/config" "src/Ground-Fusion++/" && \
+    python3 /root/rat_tuning/patch_gf2.py "src/Ground-Fusion++/lio" && \
+    source /root/ws_gf2/devel/setup.bash && \
+    catkin_make -j${JOBS} -DCMAKE_BUILD_TYPE=Release && \
+    test -x devel/lib/groundfusion2/groundfusion2_eskf
+
+WORKDIR /root

@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""SR-LIVO's IMU start-up check, replayed on every M3DGR bag (runs on the LAPTOP, no Docker needed).
+
+SR-LIVO starts only when, from the first IMU sample on, at least `init_time` seconds of data have
+a small spread (src/eskfEstimator.cpp, initialization() + tryInit()):
+    acc score = || per-axis variance of the accelerometer || * (G / |mean acc|)^2   must be <= 0.6
+    gyr score = || per-axis variance of the gyroscope ||                              must be <= 0.5
+The variance is cumulative from the first sample (not a sliding window), with SR-LIVO's exact update.
+For each sequence this prints the accelerometer score over the first seconds, when the platform starts
+moving (score above 0.05), and when the check starts to fail. The cumulative score keeps passing for a
+short while after motion starts, but the gravity estimate is then already disturbed, so init_time must
+end before the motion starts, not only before the check fails.
+
+Usage:  python3 m3dgr_imu_still_check.py ["/media/nishwanth/One Touch/RATdata/m3dgr"]
+Needs:  pip install rosbags   (in requirements.txt)
+"""
+import glob
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+from rosbags.highlevel import AnyReader
+
+TOPIC = "/livox/mid360/imu"        # Livox Mid-360 IMU in M3DGR; acceleration in g
+G = 9.81
+MAX_ACC_VAR, MAX_GYR_VAR, MIN_INI_COUNT = 0.6, 0.5, 10
+REPORT_AT = [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+MOVE_SCORE = 0.05   # acc score above this = the platform has started moving (still IMU noise is far below)
+
+
+def scores(bag):
+    t0 = None
+    n = 1
+    mean_a = mean_g = None
+    cov_a = np.zeros(3)
+    cov_g = np.zeros(3)
+    out = []  # (t, n, acc score, gyr score)
+    with AnyReader([Path(bag)]) as reader:
+        conns = [c for c in reader.connections if c.topic == TOPIC]
+        if not conns:
+            return None
+        for conn, _, raw in reader.messages(connections=conns):
+            m = reader.deserialize(raw, conn.msgtype)
+            t = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
+            a = np.array([m.linear_acceleration.x, m.linear_acceleration.y, m.linear_acceleration.z]) * G
+            w = np.array([m.angular_velocity.x, m.angular_velocity.y, m.angular_velocity.z])
+            if t0 is None:                       # first sample: mean = sample, n = 1 (as SR-LIVO)
+                t0, mean_a, mean_g = t, a.copy(), w.copy()
+            mean_g = mean_g + (w - mean_g) / n
+            mean_a = mean_a + (a - mean_a) / n
+            cov_g = cov_g * (n - 1.0) / n + (w - mean_g) ** 2 * (n - 1.0) / (n * n)
+            cov_a = cov_a * (n - 1.0) / n + (a - mean_a) ** 2 * (n - 1.0) / (n * n)
+            n += 1
+            acc_score = np.linalg.norm(cov_a * (G / np.linalg.norm(mean_a)) ** 2)
+            out.append((t - t0, n, acc_score, np.linalg.norm(cov_g)))
+            if t - t0 > max(REPORT_AT) + 0.5:
+                break
+    return out
+
+
+def main():
+    root = sys.argv[1] if len(sys.argv) > 1 else "/media/nishwanth/One Touch/RATdata/m3dgr"
+    bags = sorted(b for b in glob.glob(os.path.join(root, "*", "*.bag")))
+    if not bags:
+        sys.exit(f"No bags found under {root}/<sequence>/<sequence>.bag")
+    head = "sequence         " + "".join(f"{f'{t:g} s':>9}" for t in REPORT_AT) + "   starts moving   check fails"
+    print("Accelerometer score (limit 0.6) at each time; * = check fails\n" + head)
+    longest = {}
+    for bag in bags:
+        seq = os.path.basename(bag)[:-4]
+        s = scores(bag)
+        if not s:
+            print(f"{seq:16} no {TOPIC}")
+            continue
+        row = ""
+        for t in REPORT_AT:
+            _, _, a, _ = min(s, key=lambda x: abs(x[0] - t))
+            row += f"{a:8.3f}{'*' if a > MAX_ACC_VAR else ' '}"
+        move = next((x[0] for x in s if x[1] > MIN_INI_COUNT and x[2] > MOVE_SCORE), None)
+        fail = next((x[0] for x in s if x[1] > MIN_INI_COUNT and (x[2] > MAX_ACC_VAR or x[3] > MAX_GYR_VAR)), None)
+        longest[seq] = move if move is not None else s[-1][0]
+        fmt = lambda v: f"{v:.2f} s" if v is not None else "  -   "
+        print(f"{seq:16}{row}   {fmt(move):>12}   {fmt(fail):>10}")
+    if longest:
+        worst = min(longest.values())
+        print(f"\nShortest still period at the start: {worst:.2f} s ({min(longest, key=longest.get)}).")
+        print(f"One init_time for all M3DGR sequences should end before that: "
+              f"use {np.floor(worst * 0.8 * 10) / 10:.1f} s (80 % of it, rounded down).")
+
+
+if __name__ == "__main__":
+    main()

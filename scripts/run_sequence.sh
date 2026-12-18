@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runs ONE algorithm on ONE rosbag inside the rat_bench container and records its trajectory.
 # All algorithm parameters stay at their defaults; RViz is off.
+# srlivo_tuned / gf2_tuned run the patched builds (ws_*_tuned, see tuning/README.md) with the tuned configs.
 #
 # Usage (inside the container):
-#   bash /root/data/scripts/run_sequence.sh <fastlivo2|srlivo|gf2> <bag file> [run number] [play rate] [start offset s]
+#   bash /root/data/scripts/run_sequence.sh <fastlivo2|srlivo|gf2|srlivo_tuned|gf2_tuned> <bag file> [run number] [play rate] [start offset s]
 # Examples:
 #   bash /root/data/scripts/run_sequence.sh fastlivo2 /root/data/m3dgr/Dynamic01/Dynamic01.bag 1
 #   bash /root/data/scripts/run_sequence.sh srlivo /root/data/m3dgr/Dynamic01/Dynamic01.bag 1 0.5 5   (start 5 s into the bag)
@@ -19,7 +20,7 @@ set -u
 
 ALG="${1:-}"; BAG="${2:-}"; RUN="${3:-1}"; RATE="${4:-0.5}"; START="${5:-0}"
 
-usage() { echo "Usage: bash run_sequence.sh <fastlivo2|srlivo|gf2> <bag file> [run number] [play rate] [start offset s]"; exit 1; }
+usage() { echo "Usage: bash run_sequence.sh <fastlivo2|srlivo|gf2|srlivo_tuned|gf2_tuned> <bag file> [run number] [play rate] [start offset s]"; exit 1; }
 [ -n "$ALG" ] && [ -n "$BAG" ] || usage
 [ -f "$BAG" ] || { echo "Bag not found: $BAG"; exit 1; }
 
@@ -33,7 +34,8 @@ esac
 # Each algorithm uses the launch file and config its authors published for the dataset.
 # IMUCONV=1: republish the Livox IMU in m/s^2 (only SR-LIVO on M3DGR, see imu_g_to_ms2.py).
 IMUCONV=0
-case "$DATASET:$ALG" in
+BASE="${ALG%_tuned}"   # srlivo_tuned -> srlivo; launch and topics are the same, only the build and config differ
+case "$DATASET:$BASE" in
   m3dgr:fastlivo2)     WS=/root/ws_fastlivo2;          PKG=fast_livo;     LAUNCH=mapping_m3dgr_mid360.launch; TOPIC=/aft_mapped_to_init; PRE="" ;;
   m3dgr:srlivo)        WS=/root/ws_srlivo;             PKG=sr_livo;       LAUNCH=livo_m3dgr_mid360.launch;    TOPIC=/Odometry_after_opt; PRE="livox_repub mid360_repub.launch"; IMUCONV=1 ;;
   m3dgr:gf2)           WS=/root/ws_gf2;                PKG=groundfusion2; LAUNCH=run_m3dgr.launch;            TOPIC=/laser_pose;         PRE="" ;;
@@ -42,7 +44,10 @@ case "$DATASET:$ALG" in
   ntu_viral:gf2)       WS=/root/ws_gf2;                PKG=groundfusion2; LAUNCH=run_ntu_viral.launch;        TOPIC=/laser_pose;         PRE="" ;;
   *) usage ;;
 esac
-[ -d "$WS/devel" ] || { echo "Workspace $WS not found in this image."; [ "$WS" = /root/ws_fastlivo2_official ] && echo "Build it on the laptop: bash ~/Documents/RATproject/docker/build_ntu_layer.sh"; exit 1; }
+if [ "$ALG" != "$BASE" ]; then
+  case "$ALG" in srlivo_tuned|gf2_tuned) WS="${WS%_official}_tuned" ;; *) usage ;; esac
+fi
+[ -d "$WS/devel" ] || { echo "Workspace $WS not found in this image."; [ "$WS" = /root/ws_fastlivo2_official ] && echo "Build it on the laptop: bash ~/Documents/RATproject/docker/build_ntu_layer.sh"; case "$WS" in *_tuned) echo "Build it on the laptop: bash ~/Documents/RATproject/docker/build_tuned_layer.sh";; esac; exit 1; }
 
 SEQ="$(basename "$BAG" .bag)"
 if [ "$START" = "0" ]; then OUT="/root/results/$ALG/$SEQ"; else OUT="/root/results/$ALG/${SEQ}_start${START}s"; fi
@@ -55,12 +60,15 @@ rm -f "$TRAJ" "$TRAJ.active" "$LOG" "$STATUS"
 # Config overrides: files in /root/configs/<alg>/ (= ~/Documents/RATproject/configs/<alg>/ on the laptop)
 # are copied over the defaults, keeping their path relative to the workspace src folder.
 # Example: /root/configs/srlivo/sr_livo/config/m3dgr_mid360.yaml -> $WS/src/sr_livo/config/m3dgr_mid360.yaml
-OVERRIDES="none"
-if [ -d "/root/configs/$ALG" ] && [ -n "$(find "/root/configs/$ALG" -type f 2>/dev/null)" ]; then
-  cp -r "/root/configs/$ALG/." "$WS/src/"
-  OVERRIDES="$(cd "/root/configs/$ALG" && find . -type f | sed 's|^\./||' | tr '\n' ' ')"
-  echo "Config overrides applied: $OVERRIDES"
-fi
+# A tuned variant gets the default overrides first, then its own (/root/configs/<alg>_tuned/) on top.
+OVERRIDES=""
+for D in $(printf '%s\n' "$BASE" "$ALG" | uniq); do
+  if [ -d "/root/configs/$D" ] && [ -n "$(find "/root/configs/$D" -type f 2>/dev/null)" ]; then
+    cp -r "/root/configs/$D/." "$WS/src/"
+    OVERRIDES="$OVERRIDES$(cd "/root/configs/$D" && find . -type f | sed "s|^\./|$D:|" | tr '\n' ' ')"
+  fi
+done
+[ -n "$OVERRIDES" ] && echo "Config overrides applied: $OVERRIDES" || OVERRIDES="none"
 
 source /opt/ros/noetic/setup.bash
 source "$WS/devel/setup.bash"
@@ -131,6 +139,7 @@ else RESULT="FAILED"; fi
   echo "algorithm: $ALG"
   echo "sequence: $SEQ"
   echo "run: $RUN"
+  echo "workspace: $WS"
   echo "launch: $PKG $LAUNCH"
   echo "topic: $TOPIC"
   echo "trajectory_messages: ${MSGS:-0}"

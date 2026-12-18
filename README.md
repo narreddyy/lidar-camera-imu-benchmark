@@ -17,6 +17,7 @@ Only FAST-LIVO2 works on both platforms. Each failure comes from a design assump
 | `configs/` | Config files that differ from the authors' defaults (copied over them before each run) |
 | `scripts/` | Run, batch, ground-truth, evaluation, figure and table scripts |
 | `setup/` | Host check script |
+| `tuning/` | Code patches, tuned configs and checks for the two failed combinations (see tuning/README.md) |
 | `requirements.txt` | Host Python packages for evaluation, figures and tables |
 | `results/` | Result CSVs, paper tables (`tables/`), figures (`figures/`), and for every run its status file and trajectory (`<algorithm>/<sequence>/run<N>_status.txt`, `run<N>_traj.tum`) |
 | `docs/` | [PARAMETERS.md](docs/PARAMETERS.md): every parameter difference between the datasets and why; [ANALYSIS.md](docs/ANALYSIS.md): failure analysis and detailed results; [TRAJECTORIES.md](docs/TRAJECTORIES.md): trajectory figure of every sequence |

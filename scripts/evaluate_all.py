@@ -214,7 +214,7 @@ def main():
                 tmp = tempfile.mkdtemp()
                 ref, est, ate_raw = gt, tum, {}
                 if dataset == "ntu_viral":
-                    lever = LEVER_ARM.get((dataset, alg))
+                    lever = LEVER_ARM.get((dataset, alg.replace("_tuned", "")))  # tuned: same frame
                     (est, est_raw, ref), n_ok = prepare_ntu(gt, tum, lever, tmp)
                     row["lever_arm"] = " ".join(f"{v:.4f}" for v in lever) if lever is not None else "none"
                     if n_ok > 10:
