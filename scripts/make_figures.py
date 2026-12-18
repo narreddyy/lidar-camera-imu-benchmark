@@ -22,6 +22,8 @@ Options: --easy-hard "m3dgr:Varying-illu01,Dark04 ntu_viral:nya_01,eee_03"   cho
          --only traj                                                          make the trajectory figure of EVERY sequence
                                                                               (8 M3DGR + 9 NTU VIRAL; needs the ground truth)
                                                                               plus the supplementary start-offset run
+         --only tuned                                                         make only box_ate_<dataset>_tuned (default
+                                                                              algorithms + tuned variants)
          --only start                                                         make only traj_m3dgr_Dynamic01_start5s: SR-LIVO
                                                                               started 5 s into Dynamic01, next to the others
 Errors are computed exactly as in evaluate_all.py (evo, SE(3) alignment, NTU prism correction).
@@ -52,8 +54,11 @@ sys.path.insert(0, HERE)
 import evaluate_all as ev  # same paths, ground truth lookup, prism correction  # noqa: E402
 
 FIG = os.path.join(ev.RESULTS, "figures")
-ALG_NAME = {"fastlivo2": "FAST-LIVO2", "gf2": "Ground-Fusion++", "srlivo": "SR-LIVO"}
-ALG_COLOR = {"fastlivo2": "#257de0", "gf2": "#f47230", "srlivo": "#00b894"}  # fixed per algorithm in every figure
+ALG_NAME = {"fastlivo2": "FAST-LIVO2", "gf2": "Ground-Fusion++", "srlivo": "SR-LIVO",
+            "srlivo_tuned": "SR-LIVO (tuned)", "gf2_tuned": "Ground-Fusion++ (tuned)"}
+ALG_COLOR = {"fastlivo2": "#257de0", "gf2": "#f47230", "srlivo": "#00b894",  # fixed per algorithm in every figure
+             "srlivo_tuned": "#00b894", "gf2_tuned": "#f47230"}                # tuned = same algorithm, same colour
+TUNED_ORDER = {"m3dgr": ["fastlivo2", "gf2", "srlivo_tuned"], "ntu_viral": ["fastlivo2", "srlivo", "gf2_tuned"]}
 ALG_ORDER = ["fastlivo2", "gf2", "srlivo"]
 DS_NAME = {"m3dgr": "M3DGR", "ntu_viral": "NTU VIRAL"}
 GT_COLOR, TEXT, MUTED, GRID = "#9c9c9c", "#191919", "#666666", "#e6e6e6"
@@ -210,12 +215,17 @@ def pick_easy_hard(summary, dataset):
 
 
 # ---------------------------------------------------------------- 2. ATE box plots across repeats
-def box_figure(dataset, runs, summary):
+def box_figure(dataset, runs, summary, order=None, name=None):
     seqs = sorted({r["sequence"] for r in runs if r["dataset"] == dataset and "_start" not in r["sequence"]})
-    algs = [a for a in ALG_ORDER if any(r["algorithm"] == a and r["dataset"] == dataset and r["status"] == "SUCCESS"
-                                        and "_start" not in r["sequence"] for r in runs)]
-    failed = [a for a in ALG_ORDER if a not in algs and any(r["algorithm"] == a and r["dataset"] == dataset
-                                                            for r in runs)]
+    order = order or ALG_ORDER
+    algs = [a for a in order if any(r["algorithm"] == a and r["dataset"] == dataset and r["status"] == "SUCCESS"
+                                    and "_start" not in r["sequence"] for r in runs)]
+    failed = [a for a in order if a not in algs and any(r["algorithm"] == a and r["dataset"] == dataset
+                                                        for r in runs)]
+    # algorithms that work on some sequences but fail on others: name the failed sequences
+    partly = {a: [q for q in seqs if any(r["algorithm"] == a and r["sequence"] == q for r in runs)
+                  and not any(r["algorithm"] == a and r["sequence"] == q and r["status"] == "SUCCESS" for r in runs)]
+              for a in algs}
     if not seqs or not algs:
         return
     width = 0.8 / len(algs)
@@ -245,10 +255,11 @@ def box_figure(dataset, runs, summary):
     ax.grid(axis="x", visible=False)
     ax.legend(handles=[Patch(color=ALG_COLOR[a], label=ALG_NAME[a]) for a in algs],
               loc="upper left", bbox_to_anchor=(1.0, 1.0))
-    note = "; ".join(f"{ALG_NAME[a]} failed on every sequence" for a in failed)
+    note = "; ".join([f"{ALG_NAME[a]} failed on every sequence" for a in failed]
+                     + [f"{ALG_NAME[a]} failed on {', '.join(q)}" for a, q in partly.items() if q])
     ax.set_title(f"{DS_NAME[dataset]}: ATE of every run (y-axis zoomed, does not start at 0)"
                  + (f"\n{note}" if note else ""), color=TEXT, loc="left")
-    save(fig, f"box_ate_{dataset}")
+    save(fig, name or f"box_ate_{dataset}")
 
 
 # ---------------------------------------------------------------- 3. M3DGR ATE per condition
@@ -488,13 +499,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--easy-hard", default="", help='e.g. "m3dgr:Varying-illu01,Dark04 ntu_viral:nya_01,eee_03"')
     ap.add_argument("--rpe-seq", default="nya_01")
-    ap.add_argument("--only", choices=["all", "failures", "traj", "start"], default="all")
+    ap.add_argument("--only", choices=["all", "failures", "traj", "start", "tuned"], default="all")
     args = ap.parse_args()
     runs, summary = read_csv("results_runs.csv"), read_csv("results_summary.csv")
     if args.only == "failures":
         print("Failure figures:")
         gf2_divergence_figure(runs)
         srlivo_init_figure(summary)
+        print(f"\nAll figures in {FIG}")
+        return
+    if args.only == "tuned":
+        print("Tuned variants: ATE box plots")
+        for ds in ("m3dgr", "ntu_viral"):
+            if any(r["algorithm"].endswith("_tuned") and r["dataset"] == ds for r in runs):
+                box_figure(ds, runs, summary, TUNED_ORDER[ds], f"box_ate_{ds}_tuned")
         print(f"\nAll figures in {FIG}")
         return
     if args.only == "start":
@@ -528,6 +546,8 @@ def main():
                 trajectory_figure(ds, seq, label, summary, runs)
                 done.add(seq)
         box_figure(ds, runs, summary)
+        if any(r["algorithm"] in TUNED_ORDER[ds] and r["algorithm"].endswith("_tuned") and r["dataset"] == ds for r in runs):
+            box_figure(ds, runs, summary, TUNED_ORDER[ds], f"box_ate_{ds}_tuned")
     print("Supplementary: runs started later in a sequence")
     start_offset_figures(summary, runs)
     print("M3DGR conditions:")

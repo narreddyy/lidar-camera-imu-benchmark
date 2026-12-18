@@ -80,6 +80,20 @@ Findings:
 
 Detailed answers, with the evidence for every failure: [docs/ANALYSIS.md](docs/ANALYSIS.md).
 
+### Tuned variants of the two failed combinations
+
+Each failure comes from one hard-coded assumption, so each was rerun with a small code change and one config value
+(details: [tuning/README.md](tuning/README.md)), under the same protocol as above. These results are reported
+**next to** the main results, not instead of them. Per sequence: `results/tables/table_tuned.md`.
+
+| Dataset | Algorithm | Change | Runs succeeded | Sequences | Mean ATE (m) | Mean ATE % | Mean RPE (m) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| NTU VIRAL | Ground-Fusion++ (tuned) | `img_skip: 0` (use every camera image) | 27/27 | 9/9 | 0.258 | 0.14 | 0.085 |
+| M3DGR | SR-LIVO (tuned) | `init_time: 0.5` s, retry fix, crash guard | 12/24 | 4/8 | 0.173 | 0.26 | 0.184 |
+
+- **Ground-Fusion++ on NTU VIRAL:** one config value turns 0/9 into 9/9 (ATE 1.9–15.9 km → 0.09–0.89 m). It is still the least accurate of the three on the drone (FAST-LIVO2 0.066 m, SR-LIVO 0.083 m); its worst sequence, eee_02 (0.891 m), has a low RPE (0.035 m), i.e. one slow drift.
+- **SR-LIVO on M3DGR:** with the start-up check on the first 0.5 s it now starts on all 8 sequences and tracks 4 (ATE 0.146–0.213 m), behind FAST-LIVO2 and Ground-Fusion++ on each. On Dynamic02, Occlusion01 and Varying-illu02 its LiDAR-inertial filter runs away within the first second (diverged by 10–13 km); the same run with the camera update switched off ends identically, and starting later avoids the runaway, so the cause is initialising at the very start of these recordings, not the camera. On Varying-illu01 it diverges after its visual update fails under changing light (an OpenCV exception after 52.5 s, now caught instead of crashing). Evidence: [docs/ANALYSIS.md](docs/ANALYSIS.md), Q6.
+
 ## Figures
 
 All figures are in `results/figures/` as PNG and PDF, made by `scripts/make_figures.py`. Colours are the same in every figure: FAST-LIVO2 blue, Ground-Fusion++ orange, SR-LIVO green.
@@ -91,6 +105,14 @@ Repeats differ by at most 0.004 m; the gap between algorithms is much larger tha
 ![M3DGR: ATE of every run](results/figures/box_ate_m3dgr.png)
 
 ![NTU VIRAL: ATE of every run](results/figures/box_ate_ntu_viral.png)
+
+### ATE of every run, with the tuned variants
+
+Same plots with the tuned variant in place of the failed default (SR-LIVO on M3DGR, Ground-Fusion++ on NTU VIRAL).
+
+![M3DGR: ATE of every run, with SR-LIVO tuned](results/figures/box_ate_m3dgr_tuned.png)
+
+![NTU VIRAL: ATE of every run, with Ground-Fusion++ tuned](results/figures/box_ate_ntu_viral_tuned.png)
 
 ### M3DGR: ATE per condition
 

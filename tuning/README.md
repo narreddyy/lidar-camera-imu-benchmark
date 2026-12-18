@@ -43,6 +43,16 @@ default works.
 3. Results are stored as separate algorithms (`results/srlivo_tuned/`, `results/gf2_tuned/`) and reported
    next to the default results, never instead of them.
 
+## Results
+
+Same protocol as the main results; per sequence in `results/tables/table_tuned.md`, analysis in
+[docs/ANALYSIS.md](../docs/ANALYSIS.md) Q6.
+
+| Combination | Default | Tuned |
+| --- | --- | --- |
+| Ground-Fusion++ on NTU VIRAL | 0/9 (diverged 1.9–15.9 km) | 9/9, ATE 0.258 m, RPE 0.085 m |
+| SR-LIVO on M3DGR | 0/8 (never starts) | 4/8, ATE 0.173 m, RPE 0.184 m; Dynamic02, Occlusion01, Varying-illu02 run away in the first second (LiDAR-inertial, camera-independent); Varying-illu01 diverges after a visual failure |
+
 ## Diagnosis runs
 
 `run_experiment.sh <name> <sequence> init_time=<s> visual=on|off` runs SR-LIVO tuned once with changed values.

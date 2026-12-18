@@ -92,3 +92,35 @@ SR-LIVO's nya_01 RPE is 0.164 m with the jump and 0.039 m without the first seco
 | Repeats | Std ≤ 0.004 m; the gap between the algorithms' mean ATE is at least 4× larger (0.017 m on NTU VIRAL) |
 
 Two explanations above are reasoned, not measured: the exposure estimation in Q2 and the effect of M3DGR's unpublished marker offset in Q3.
+
+## Q6. Tuning: can small code changes recover the two failed combinations?
+
+Both failures come from one hard-coded assumption (Q4). Each was made a config value with a small patch whose
+default is the original behaviour, set for the data, and rerun with the main protocol (0.5× playback, 3 repeats,
+full sequences from 0 s). Code, values and reasons: [tuning/README.md](../tuning/README.md); per sequence:
+`results/tables/table_tuned.md`.
+
+| Combination | Change | Default | Tuned |
+| --- | --- | --- | --- |
+| Ground-Fusion++ on NTU VIRAL | `img_skip: 0`: use every camera image of a scan (original skips 2) | 0/9, diverged 1.9–15.9 km | **9/9**, ATE 0.258 m (0.14 %), RPE 0.085 m |
+| SR-LIVO on M3DGR | start-up check on the first 0.5 s instead of 3 s; retry bug fixed; OpenCV crash guard | 0/8, never starts | **4/8**, ATE 0.173 m (0.26 %), RPE 0.184 m |
+
+**Ground-Fusion++.** With every image used, it processes a pose per LiDAR scan (eee_03: 1,801 poses instead of 232)
+and tracks all 9 flights: 0.088 m (nya_01) to 0.891 m (eee_02). It remains the least accurate algorithm on the
+drone (FAST-LIVO2 0.066 m, SR-LIVO 0.083 m): it was designed and tuned for ground vehicles.
+
+**SR-LIVO.** `init_time: 0.5` was chosen from the data, not from the results: `tuning/m3dgr_imu_still_check.py`
+replays SR-LIVO's own check on every bag (Dynamic01 at 3 s: 0.739, SR-LIVO's log 0.734); at 0.5 s every sequence
+scores at most 0.283 (limit 0.6), and the earliest failure of the check is at 1.21 s. It then starts on all 8
+sequences. Four track: Dynamic01 0.146 m, Occlusion02 0.155 m, Dark04 0.177 m, Dark03 0.213 m. Four do not:
+
+| Sequence | What happens | Evidence (`tuning/divergence_check.py`, diagnosis runs kept in `results/srlivo_exp_*`) |
+| --- | --- | --- |
+| Dynamic02, Occlusion01, Varying-illu02 | the LiDAR-inertial filter runs away within the first second (diverged by 10–13 km), identically in all 3 runs | initial gravity and gyro bias are the same as on the working sequences; **camera update off: identical result** (Dynamic02, ATE 10,329.2 m both); initialised later (start-up window 2.0 s, or started 5 s into the bag) there is **no runaway** (ATE 0.174 m and 0.151 m, but late start and rough tracking, RPE 1.03 / 0.38 m). On these sequences the robot still stands at 1–1.5 s, on the working ones it already drives |
+| Varying-illu01 | the visual update throws an OpenCV exception after 52.5 s under changing light; first the node crashed (all 3 runs), with the crash guard it runs the whole sequence but diverges afterwards (2.7–3.1 km) | `cv::Exception` at the same frame in all runs; tracking was fine before it |
+
+So tuning the start-up exposes a second, independent weakness of SR-LIVO on this data: initialising in the first
+second of these recordings sends its LiDAR-inertial filter off, and it does not recover from a failed visual
+update. Fixing those would mean changing its estimator, not tuning it; under the protocol (runs start at 0 s and are
+never trimmed) these four sequences stay failed, with these reasons.
+

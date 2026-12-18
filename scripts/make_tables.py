@@ -246,6 +246,80 @@ def write_summary(summary, runs):
     print("  -> tables/table_summary.csv / .tex / .md")
 
 
+# ---------------------------------------------------------------- tuned variants (tuning/README.md)
+TUNED = [("m3dgr", "srlivo_tuned", "srlivo", "init_time 0.5 s, retry fix, crash guard"),
+         ("ntu_viral", "gf2_tuned", "gf2", "img_skip 0")]
+
+
+def tuned_reason(text):
+    m = re.search(r"ATE RMSE ([0-9.]+) m", text or "")
+    if m:
+        return f"diverged ({float(m.group(1)) / 1000:.1f} km)"
+    return short_reason(text)
+
+
+def write_tuned(summary, runs):
+    """Default vs tuned, per sequence, for the two combinations that fail with the defaults."""
+    rows = []
+    for ds, tuned, base, change in TUNED:
+        seqs = sorted({s["sequence"] for s in summary if s["dataset"] == ds and s["algorithm"] == tuned
+                       and "_start" not in s["sequence"]})
+        if not seqs:
+            continue
+        for seq in seqs:
+            t = next(s for s in summary if s["algorithm"] == tuned and s["sequence"] == seq)
+            d = next((s for s in summary if s["algorithm"] == base and s["sequence"] == seq), None)
+            ate = parse(t["ate_rmse_m"])
+            rows.append({"dataset": DS_NAME[ds], "algorithm": ALG_NAME[base], "change": change, "sequence": seq,
+                         "length_m": t["trajectory_length_m"],
+                         "default": "failed" if not d or not parse(d["ate_rmse_m"]) else f"{parse(d['ate_rmse_m'])[0]:.3f}",
+                         "tuned_runs_ok": t["successful_runs"],
+                         "tuned_ate_m": f"{ate[0]:.3f}" if ate else "",
+                         "tuned_ate_percent": f"{100 * ate[0] / float(t['trajectory_length_m']):.2f}" if ate else "",
+                         "tuned_rpe_m": f"{parse(t['rpe_rmse_1m_m'])[0]:.3f}" if ate else "",
+                         "note": "" if ate else tuned_reason(t["failure_reasons"])})
+    if not rows:
+        print("  no tuned results (results/<alg>_tuned/), table_tuned skipped")
+        return
+    base = os.path.join(OUT, "table_tuned")
+    with open(base + ".csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    head = ["Sequence", "Length (m)", "Default ATE (m)", "Tuned runs", "Tuned ATE (m)", "Tuned ATE %",
+            "Tuned RPE (m)", "Note"]
+    md, tex = ["**Tuned variants of the two failed combinations** (tuning/README.md)"], []
+    tex += ["\\begin{table}[t]", "\\centering", "\\small",
+            "\\caption{Default and tuned results of the two combinations that fail with the authors' settings "
+            "(tuning/README.md). Same protocol as the main results.}", "\\label{tab:tuned}",
+            "\\begin{tabular}{lrrrrrrl}", "\\toprule",
+            "Sequence & Length (m) & Default & Runs & ATE (m) & ATE\\,\\% & RPE (m) & Note \\\\"]
+    for ds, tuned, b, change in TUNED:
+        rr = [r for r in rows if r["dataset"] == DS_NAME[ds] and r["algorithm"] == ALG_NAME[b]]
+        if not rr:
+            continue
+        ok = [r for r in rr if r["tuned_ate_m"]]
+        mean = ([f"{statistics.mean(float(r[k]) for r in ok):.3f}" if k != "tuned_ate_percent" else
+                 f"{statistics.mean(float(r[k]) for r in ok):.2f}" for k in ("tuned_ate_m", "tuned_ate_percent", "tuned_rpe_m")]
+                if ok else ["-", "-", "-"])
+        title = f"{ALG_NAME[b]} on {DS_NAME[ds]} ({change}): {len(ok)} of {len(rr)} sequences"
+        md += ["", f"*{title}*", "", "| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
+        md += ["| " + " | ".join([r["sequence"], r["length_m"], r["default"], r["tuned_runs_ok"],
+                                  r["tuned_ate_m"] or "failed", r["tuned_ate_percent"] or "-",
+                                  r["tuned_rpe_m"] or "-", r["note"]]) + " |" for r in rr]
+        md.append("| **Mean (succeeded)** | | | | " + " | ".join(f"**{m}**" for m in mean) + " | |")
+        tex += ["\\midrule", f"\\multicolumn{{8}}{{l}}{{\\textit{{{title}}}}} \\\\", "\\midrule"]
+        tex += [" & ".join([r["sequence"].replace("_", "\\_"), r["length_m"], r["default"], r["tuned_runs_ok"],
+                            r["tuned_ate_m"] or "--", r["tuned_ate_percent"] or "--", r["tuned_rpe_m"] or "--",
+                            r["note"]]) + " \\\\" for r in rr]
+        tex.append(" & ".join(["Mean", "", "", ""] + mean + [""]) + " \\\\")
+    tex += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    open(base + ".md", "w").write("\n".join(md) + "\n")
+    open(base + ".tex", "w").write("\n".join(tex) + "\n")
+    print("\n".join(md))
+    print("  -> tables/table_tuned.csv / .tex / .md")
+
+
 def main():
     summary, runs = read("results_summary.csv"), read("results_runs.csv")
     if "trajectory_length_m" not in summary[0]:
@@ -255,6 +329,7 @@ def main():
         if any(s["dataset"] == ds for s in summary):
             write_dataset(ds, summary)
     write_summary(summary, runs)
+    write_tuned(summary, runs)
     print(f"\nAll tables in {OUT}")
 
 
