@@ -2,6 +2,8 @@
 
 Top view of run 1 of each working algorithm, coloured by position error after SE(3) alignment (evo, same as the ATE); ground truth dashed. NTU VIRAL estimates are corrected to the prism position. Made by `scripts/make_figures.py --only traj`; PDF versions are in `results/figures/`.
 
+The tuned variants of the two failed combinations have their own page: [TRAJECTORIES_TUNED.md](TRAJECTORIES_TUNED.md).
+
 Above each figure: path length and mean ATE RMSE over all runs (from `results/results_summary.csv`). An algorithm that failed on a sequence has no panel.
 
 ## M3DGR (ground robot)

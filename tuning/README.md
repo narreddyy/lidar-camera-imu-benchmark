@@ -46,7 +46,7 @@ default works.
 ## Results
 
 Same protocol as the main results; per sequence in `results/tables/table_tuned.md`, analysis in
-[docs/ANALYSIS.md](../docs/ANALYSIS.md) Q6.
+[docs/ANALYSIS.md](../docs/ANALYSIS.md) Q6, trajectories in [docs/TRAJECTORIES_TUNED.md](../docs/TRAJECTORIES_TUNED.md).
 
 | Combination | Default | Tuned |
 | --- | --- | --- |

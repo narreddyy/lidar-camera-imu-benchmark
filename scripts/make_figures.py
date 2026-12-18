@@ -22,8 +22,9 @@ Options: --easy-hard "m3dgr:Varying-illu01,Dark04 ntu_viral:nya_01,eee_03"   cho
          --only traj                                                          make the trajectory figure of EVERY sequence
                                                                               (8 M3DGR + 9 NTU VIRAL; needs the ground truth)
                                                                               plus the supplementary start-offset run
-         --only tuned                                                         make only box_ate_<dataset>_tuned (default
-                                                                              algorithms + tuned variants)
+         --only tuned                                                         make only the tuned-variant figures:
+                                                                              box_ate_<dataset>_tuned and traj_tuned_<dataset>_<seq>
+                                                                              (needs the ground truth)
          --only start                                                         make only traj_m3dgr_Dynamic01_start5s: SR-LIVO
                                                                               started 5 s into Dynamic01, next to the others
 Errors are computed exactly as in evaluate_all.py (evo, SE(3) alignment, NTU prism correction).
@@ -99,7 +100,8 @@ def load_pair(dataset, alg, seq, run):
     try:
         ref_file, est_file = gt, tum
         if dataset == "ntu_viral":
-            (est_file, _, ref_file), n_ok = ev.prepare_ntu(gt, tum, ev.LEVER_ARM.get((dataset, alg)), tmp)
+            lever = ev.LEVER_ARM.get((dataset, alg.replace("_tuned", "")))  # tuned: same body frame
+            (est_file, _, ref_file), n_ok = ev.prepare_ntu(gt, tum, lever, tmp)
             if n_ok < 10:
                 return None
         ref = file_interface.read_tum_trajectory_file(ref_file)
@@ -158,8 +160,8 @@ def _draw_trajectories(panels, title, name):
     save(fig, name)
 
 
-def trajectory_figure(dataset, seq, label, summary, runs):
-    algs = [a for a in ALG_ORDER
+def trajectory_figure(dataset, seq, label, summary, runs, order=None, name=None, what=""):
+    algs = [a for a in (order or ALG_ORDER)
             if any(s["algorithm"] == a and s["sequence"] == seq and not s["successful_runs"].startswith("0/")
                    for s in summary)]
     panels = []
@@ -173,8 +175,21 @@ def trajectory_figure(dataset, seq, label, summary, runs):
         return
     length = next((s["trajectory_length_m"] for s in summary if s["sequence"] == seq), "?")
     label = f"{label}, " if label else ""
-    _draw_trajectories(panels, f"{DS_NAME[dataset]} {seq}: {label}{length} m of path (run 1, top view)",
-                       f"traj_{dataset}_{seq}")
+    _draw_trajectories(panels, f"{DS_NAME[dataset]} {seq}: {what}{label}{length} m of path (run 1, top view)",
+                       name or f"traj_{dataset}_{seq}")
+
+
+def tuned_trajectory_figures(summary, runs):
+    """traj_tuned_<dataset>_<seq>: every sequence on which the tuned variant succeeded, next to the algorithms
+    that work with their defaults (TUNED_ORDER)."""
+    for ds, order in TUNED_ORDER.items():
+        tuned = [a for a in order if a.endswith("_tuned")][0]
+        seqs = sorted(s["sequence"] for s in summary if s["dataset"] == ds and s["algorithm"] == tuned
+                      and "_start" not in s["sequence"] and not s["successful_runs"].startswith("0/"))
+        print(f"{DS_NAME[ds]}: trajectories with {ALG_NAME[tuned]} ({len(seqs)} sequences)")
+        for seq in seqs:
+            trajectory_figure(ds, seq, "", summary, runs, order, f"traj_tuned_{ds}_{seq}",
+                              f"with {ALG_NAME[tuned]}, ")
 
 
 def start_offset_figures(summary, runs):
@@ -513,6 +528,7 @@ def main():
         for ds in ("m3dgr", "ntu_viral"):
             if any(r["algorithm"].endswith("_tuned") and r["dataset"] == ds for r in runs):
                 box_figure(ds, runs, summary, TUNED_ORDER[ds], f"box_ate_{ds}_tuned")
+        tuned_trajectory_figures(summary, runs)
         print(f"\nAll figures in {FIG}")
         return
     if args.only == "start":

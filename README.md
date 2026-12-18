@@ -20,7 +20,7 @@ Only FAST-LIVO2 works on both platforms. Each failure comes from a design assump
 | `tuning/` | Code patches, tuned configs and checks for the two failed combinations (see tuning/README.md) |
 | `requirements.txt` | Host Python packages for evaluation, figures and tables |
 | `results/` | Result CSVs, paper tables (`tables/`), figures (`figures/`), and for every run its status file and trajectory (`<algorithm>/<sequence>/run<N>_status.txt`, `run<N>_traj.tum`) |
-| `docs/` | [PARAMETERS.md](docs/PARAMETERS.md): every parameter difference between the datasets and why; [ANALYSIS.md](docs/ANALYSIS.md): failure analysis and detailed results; [TRAJECTORIES.md](docs/TRAJECTORIES.md): trajectory figure of every sequence |
+| `docs/` | [PARAMETERS.md](docs/PARAMETERS.md): every parameter difference between the datasets and why; [ANALYSIS.md](docs/ANALYSIS.md): failure analysis and detailed results; [TRAJECTORIES.md](docs/TRAJECTORIES.md): trajectory figure of every sequence; [TRAJECTORIES_TUNED.md](docs/TRAJECTORIES_TUNED.md): with the tuned variants |
 
 Datasets, recorded rosbags and run logs are not included.
 
@@ -93,6 +93,7 @@ Each failure comes from one hard-coded assumption, so each was rerun with a smal
 
 - **Ground-Fusion++ on NTU VIRAL:** one config value turns 0/9 into 9/9 (ATE 1.9–15.9 km → 0.09–0.89 m). It is still the least accurate of the three on the drone (FAST-LIVO2 0.066 m, SR-LIVO 0.083 m); its worst sequence, eee_02 (0.891 m), has a low RPE (0.035 m), i.e. one slow drift.
 - **SR-LIVO on M3DGR:** with the start-up check on the first 0.5 s it now starts on all 8 sequences and tracks 4 (ATE 0.146–0.213 m), behind FAST-LIVO2 and Ground-Fusion++ on each. On Dynamic02, Occlusion01 and Varying-illu02 its LiDAR-inertial filter runs away within the first second (diverged by 10–13 km); the same run with the camera update switched off ends identically, and starting later avoids the runaway, so the cause is initialising at the very start of these recordings, not the camera. On Varying-illu01 it diverges after its visual update fails under changing light (an OpenCV exception after 52.5 s, now caught instead of crashing). Evidence: [docs/ANALYSIS.md](docs/ANALYSIS.md), Q6.
+- Trajectories of every sequence a tuned variant completes: [docs/TRAJECTORIES_TUNED.md](docs/TRAJECTORIES_TUNED.md).
 
 ## Figures
 
