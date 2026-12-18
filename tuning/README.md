@@ -26,6 +26,8 @@ Both scripts check that the source is the expected version and stop without chan
 
 ## Tuned values
 
+Full list with original and tuned values, and the diagnosis-only values: [docs/PARAMETERS.md](../docs/PARAMETERS.md#tuned-variants-separate-from-the-default-results).
+
 | Variant | Config file | Value | Why |
 |---|---|---|---|
 | `srlivo_tuned` on M3DGR | `configs/srlivo_tuned/sr_livo/config/m3dgr_mid360.yaml` | `init_time: 0.5` | the check must use only the start of the bag, before the robot drives off. `m3dgr_imu_still_check.py` (replays SR-LIVO's check; Dynamic01 at 3 s gives 0.739, SR-LIVO's own log 0.734): at 0.5 s every sequence scores at most 0.283 (limit 0.6); the earliest failure is at 1.21 s (Dark04) |

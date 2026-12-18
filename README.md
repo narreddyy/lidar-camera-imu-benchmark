@@ -83,7 +83,7 @@ Detailed answers, with the evidence for every failure: [docs/ANALYSIS.md](docs/A
 ### Tuned variants of the two failed combinations
 
 Each failure comes from one hard-coded assumption, so each was rerun with a small code change and one config value
-(details: [tuning/README.md](tuning/README.md)), under the same protocol as above. These results are reported
+(details: [tuning/README.md](tuning/README.md); every changed parameter with its original and tuned value: [docs/PARAMETERS.md](docs/PARAMETERS.md#tuned-variants-separate-from-the-default-results)), under the same protocol as above. These results are reported
 **next to** the main results, not instead of them. Per sequence: `results/tables/table_tuned.md`.
 
 | Dataset | Algorithm | Change | Runs succeeded | Sequences | Mean ATE (m) | Mean ATE % | Mean RPE (m) |

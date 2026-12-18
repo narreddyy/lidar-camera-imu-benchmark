@@ -68,3 +68,58 @@ Authors' M3DGR config (`run_m3dgr.launch`) vs the NTU VIRAL config written from 
 | `depth`, `equalize`, wheel and GNSS options | on | off | A | NTU VIRAL has no depth camera, wheels or GNSS input |
 
 Ground-Fusion++ fails on NTU VIRAL for a code reason (see [ANALYSIS.md](ANALYSIS.md)), not because of these values.
+
+## Tuned variants (separate from the default results)
+
+The two combinations that fail with the authors' settings were rerun as separate variants (`srlivo_tuned`,
+`gf2_tuned`; background in [tuning/README.md](../tuning/README.md), results in [ANALYSIS.md](ANALYSIS.md) Q6).
+Their patches turn fixed values in the code into config keys whose default is the original value, so **only the
+values marked "yes" change anything**. The tuned config files are copies of the default ones with only these lines
+added (checked with `diff`); every other parameter is identical to the default runs above.
+
+### SR-LIVO tuned (`srlivo_tuned`, M3DGR)
+
+Config: `configs/srlivo_tuned/sr_livo/config/m3dgr_mid360.yaml`, code: `tuning/patch_srlivo.py`.
+
+| Parameter (config key) | Was (in the original code) | Original value | Tuned value | Changed | Why |
+| --- | --- | --- | --- | --- | --- |
+| `imu_parameter/init_time` | `MIN_INI_TIME`, `include/utility.h` | 3.0 s | **0.5 s** | **yes** | The start-up check must use only the start of the bag, before the robot drives off. `tuning/m3dgr_imu_still_check.py` replays the check on all 8 bags: at 0.5 s every sequence scores at most 0.283 (limit 0.6); the earliest failure is at 1.21 s |
+| `imu_parameter/init_max_acc_var` | `MAX_ACC_VAR`, `include/utility.h` | 0.6 | 0.6 | no | now configurable, value unchanged |
+| `imu_parameter/init_max_gyr_var` | `MAX_GYR_VAR`, `include/utility.h` | 0.5 | 0.5 | no | now configurable, value unchanged |
+| `rat_visual_update` | none (camera update always on) | on | on | no | diagnosis switch; `false` only in the diagnosis run `novis` |
+| `MIN_INI_COUNT` | `include/utility.h` | 10 | 10 | no | not touched |
+
+Code fixes without a parameter (they change nothing in runs where the problem does not occur):
+
+| Fix | File | What it does |
+| --- | --- | --- |
+| Retry bug | `src/eskfEstimator.cpp` | the accelerometer variance was rescaled by (G/\|mean acc\|)² again on every failed start-up attempt (×~98 each time); the check now scales a copy |
+| OpenCV crash guard | `src/lioOptimization.cpp` | an OpenCV exception in the visual update of one camera frame terminated the node (Varying-illu01, all 3 runs); that frame's visual update is now skipped and logged |
+
+### Ground-Fusion++ tuned (`gf2_tuned`, NTU VIRAL)
+
+Config: `configs/gf2_tuned/Ground-Fusion++/lio/config/ntu_viral.yaml`, code: `tuning/patch_gf2.py`.
+
+| Parameter (config key) | Was (in the original code) | Original value | Tuned value | Changed | Why |
+| --- | --- | --- | --- | --- | --- |
+| `img_skip` (top level) | constant in `count > 2`, `src/liw/lio/lidarodom.cpp` (getMeasureMents) | 2 | **0** | **yes** | The original skips the first 2 camera images of every LiDAR scan, which only works with a camera much faster than the LiDAR (M3DGR: 30 Hz vs 10 Hz). NTU VIRAL: both 10 Hz, so almost no scan got an image (eee_03: 232 poses for 1,810 scans). With 0, every image is used (1,801 poses); images older than the scan are still dropped |
+
+### Not tuned
+
+| Variant | Dataset | Values |
+| --- | --- | --- |
+| SR-LIVO tuned | NTU VIRAL | not run: the default works; the keys are absent, so the original values apply |
+| Ground-Fusion++ tuned | M3DGR | not run: the default works (30 Hz camera); `img_skip` absent = 2 |
+| FAST-LIVO2 | both | no tuned variant (works with the authors' settings) |
+
+### Diagnosis runs only (not results)
+
+Kept in `results/srlivo_exp_<name>/`, made with `tuning/run_experiment.sh`; all on M3DGR Dynamic02, on top of the
+SR-LIVO tuned values above.
+
+| Run | Changed value | Result |
+| --- | --- | --- |
+| `novis` | `rat_visual_update: false` (camera update off) | identical divergence (ATE 10,329.2 m, same as with camera): the runaway is LiDAR-inertial |
+| `init2` | `init_time: 2.0` s | no runaway but late start (check failed 1,146 times first), 45.2 of 62 m, ATE 0.174 m, RPE 1.03 m |
+| `start5` | bag started at 5 s (`init_time` 0.5 s) | no runaway, late start, ATE 0.151 m, RPE 0.382 m |
+
