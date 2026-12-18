@@ -3,3 +3,7 @@ Image: rat_bench:noetic  sha256:a1cf13684ebfec2b626a1d224834f28d52ec6ba68d7db562
 Ground-Fusion2 commit: aa1c8dc80b05df7a536f5759d2f7725ad12015a6
 M3DGR (adapted FAST-LIVO2, SR-LIVO) commit: 5fc892c84defef42feb2418f7d38897bef40f490
 fast_livo2_official 0d2c0346107b75b59934975adec9a6eeeb913c64
+tuned layer 2026-12-18 05:40:10: ws_srlivo_tuned, ws_gf2_tuned
+tuned layer 2026-12-18 15:06:12: ws_srlivo_tuned, ws_gf2_tuned
+tuned layer 2026-12-18 15:31:53: ws_srlivo_tuned, ws_gf2_tuned
+tuned layer 2026-12-18 15:59:53: ws_srlivo_tuned, ws_gf2_tuned
