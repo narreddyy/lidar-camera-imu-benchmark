@@ -14,6 +14,8 @@ What it changes (behaviour with no new config keys = the original):
    after 52.5 s, under changing light) terminated the whole node. The visual update of that frame is now
    skipped and logged ("RAT: camera frame skipped"); the LiDAR-inertial pose of the frame is already
    estimated and published. Runs without such an exception are unchanged.
+4. Diagnostic switch `rat_visual_update` (top-level config key, default true = original): false skips the
+   camera update of every frame, i.e. SR-LIVO runs LiDAR-inertial only. Used only for diagnosis runs.
 """
 import os
 import sys
@@ -84,6 +86,19 @@ def main():
          "        {\n"
          '            std::cerr << "RAT: camera frame skipped after OpenCV error: " << e.what() << std::endl;\n'
          "        }\n"),
+        (lio,
+         '#include "lioOptimization.h"\n',
+         '#include "lioOptimization.h"\n\n'
+         f"// {MARK}: diagnostic switch, false = no camera update (LiDAR-inertial only); default = original\n"
+         "static bool rat_visual_update = true;\n"),
+        (lio,
+         '    nh.param<double>("imu_parameter/init_max_gyr_var", MAX_GYR_VAR, 0.5);\n',
+         '    nh.param<double>("imu_parameter/init_max_gyr_var", MAX_GYR_VAR, 0.5);\n'
+         '    nh.param<bool>("rat_visual_update", rat_visual_update, true);\n'
+         '    if (!rat_visual_update) std::cout << "RAT: camera update OFF (diagnosis run)" << std::endl;\n'),
+        (lio,
+         "    if (to_rendering)\n    {\n        p_frame->rgb_image = cur_image;\n",
+         "    if (to_rendering && rat_visual_update)\n    {\n        p_frame->rgb_image = cur_image;\n"),
     ]
     for path, old, new in steps:
         print(f"{os.path.relpath(path, pkg):28} {edit(path, old, new)}")

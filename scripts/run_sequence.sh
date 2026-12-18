@@ -50,7 +50,10 @@ fi
 [ -d "$WS/devel" ] || { echo "Workspace $WS not found in this image."; [ "$WS" = /root/ws_fastlivo2_official ] && echo "Build it on the laptop: bash ~/Documents/RATproject/docker/build_ntu_layer.sh"; case "$WS" in *_tuned) echo "Build it on the laptop: bash ~/Documents/RATproject/docker/build_tuned_layer.sh";; esac; exit 1; }
 
 SEQ="$(basename "$BAG" .bag)"
-if [ "$START" = "0" ]; then OUT="/root/results/$ALG/$SEQ"; else OUT="/root/results/$ALG/${SEQ}_start${START}s"; fi
+# Diagnosis/experiment runs: RAT_RESULT_NAME=<name> stores results under /root/results/<name>/ instead of
+# /root/results/<alg>/, and RAT_EXTRA_CONFIG=<folder> is copied over the configs last (see tuning/run_experiment.sh).
+RNAME="${RAT_RESULT_NAME:-$ALG}"
+if [ "$START" = "0" ]; then OUT="/root/results/$RNAME/$SEQ"; else OUT="/root/results/$RNAME/${SEQ}_start${START}s"; fi
 mkdir -p "$OUT"
 LOG="$OUT/run${RUN}_log.txt"
 TRAJ="$OUT/run${RUN}_traj.bag"
@@ -68,6 +71,11 @@ for D in $(printf '%s\n' "$BASE" "$ALG" | uniq); do
     OVERRIDES="$OVERRIDES$(cd "/root/configs/$D" && find . -type f | sed "s|^\./|$D:|" | tr '\n' ' ')"
   fi
 done
+if [ -n "${RAT_EXTRA_CONFIG:-}" ]; then
+  [ -d "$RAT_EXTRA_CONFIG" ] || { echo "RAT_EXTRA_CONFIG folder not found: $RAT_EXTRA_CONFIG"; exit 1; }
+  cp -r "$RAT_EXTRA_CONFIG/." "$WS/src/"
+  OVERRIDES="$OVERRIDES$(cd "$RAT_EXTRA_CONFIG" && find . -type f | sed "s|^\./|extra:|" | tr '\n' ' ')"
+fi
 [ -n "$OVERRIDES" ] && echo "Config overrides applied: $OVERRIDES" || OVERRIDES="none"
 
 source /opt/ros/noetic/setup.bash

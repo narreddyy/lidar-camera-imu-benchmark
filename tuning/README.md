@@ -19,6 +19,7 @@ config value, and the default workspaces in the image stay untouched.
 | `patch_srlivo.py` | SR-LIVO, M3DGR-adapted (M3DGR commit 5fc892c) | start-up limits read from the config | `imu_parameter/init_time` (3.0 s), `imu_parameter/init_max_acc_var` (0.6), `imu_parameter/init_max_gyr_var` (0.5) |
 | | | retry bug: the accelerometer variance was rescaled by (G/\|mean acc\|)² again on every failed attempt; now a copy is scaled | none (bug fix) |
 | | | crash guard: an OpenCV exception in the visual update of one camera frame terminated the node (M3DGR Varying-illu01, all 3 runs, after 52.5 s of 154 s, under changing light); that frame's visual update is now skipped and logged (`RAT: camera frame skipped`) | none (only acts when the exception occurs; runs without it are unchanged) |
+| | | diagnostic switch `rat_visual_update` (top-level key): `false` skips the camera update (vioEsikf, vioPhotometric), so SR-LIVO runs LiDAR-inertial only; used only by `run_experiment.sh` | `rat_visual_update` (true) |
 | `patch_gf2.py` | Ground-Fusion++ (Ground-Fusion2 commit aa1c8dc) | images skipped per scan read from the config | `img_skip` (2) |
 
 Both scripts check that the source is the expected version and stop without changing anything otherwise.
@@ -41,6 +42,12 @@ default works.
 2. Same run protocol as the main results: 0.5x playback, 3 repeats, full sequences from 0 s, evo `--align`.
 3. Results are stored as separate algorithms (`results/srlivo_tuned/`, `results/gf2_tuned/`) and reported
    next to the default results, never instead of them.
+
+## Diagnosis runs
+
+`run_experiment.sh <name> <sequence> init_time=<s> visual=on|off` runs SR-LIVO tuned once with changed values.
+The config goes to `RATdata/tuning_experiments/<name>/` and the results to `results/srlivo_exp_<name>/`, so they
+never mix into `results/srlivo_tuned/`. `divergence_check.py srlivo_exp_<name>` shows when a run runs away.
 
 ## How to run
 
