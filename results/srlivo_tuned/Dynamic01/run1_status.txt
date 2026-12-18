@@ -1,0 +1,14 @@
+result: SUCCESS
+dataset: m3dgr
+algorithm: srlivo_tuned
+sequence: Dynamic01
+run: 1
+workspace: /root/ws_srlivo_tuned
+launch: sr_livo livo_m3dgr_mid360.launch
+topic: /Odometry_after_opt
+trajectory_messages: 5234
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: srlivo:sr_livo/config/m3dgr_mid360.yaml srlivo_tuned:sr_livo/config/m3dgr_mid360.yaml 
+wall_time_s: 378
+date: 2026-12-18 04:50:53

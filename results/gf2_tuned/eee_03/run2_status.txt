@@ -1,0 +1,14 @@
+result: SUCCESS
+dataset: ntu_viral
+algorithm: gf2_tuned
+sequence: eee_03
+run: 2
+workspace: /root/ws_gf2_tuned
+launch: groundfusion2 run_ntu_viral.launch
+topic: /laser_pose
+trajectory_messages: 1801
+play_rate: 0.5
+start_offset_s: 0
+config_overrides: gf2:Ground-Fusion++/lio/launch/run_ntu_viral.launch gf2:Ground-Fusion++/lio/config/ntu_viral.yaml gf2:Ground-Fusion++/config/realsense/cam_ntu_viral.yaml gf2:Ground-Fusion++/config/realsense/ntu_viral.yaml gf2_tuned:Ground-Fusion++/lio/config/ntu_viral.yaml 
+wall_time_s: 401
+date: 2026-12-18 10:07:39
