@@ -1,0 +1,36 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Default and tuned results of the two combinations that fail with the authors' settings (tuning/README.md). Same protocol as the main results.}
+\label{tab:tuned}
+\begin{tabular}{lrrrrrrl}
+\toprule
+Sequence & Length (m) & Default & Runs & ATE (m) & ATE\,\% & RPE (m) & Note \\
+\midrule
+\multicolumn{8}{l}{\textit{SR-LIVO on M3DGR (init_time 0.5 s, retry fix, crash guard): 4 of 8 sequences}} \\
+\midrule
+Dark03 & 65.8 & failed & 3/3 & 0.213 & 0.32 & 0.187 &  \\
+Dark04 & 62.4 & failed & 3/3 & 0.177 & 0.28 & 0.060 &  \\
+Dynamic01 & 71.3 & failed & 3/3 & 0.146 & 0.20 & 0.040 &  \\
+Dynamic02 & 62.0 & failed & 0/3 & -- & -- & -- & diverged (10.3 km) \\
+Occlusion01 & 64.3 & failed & 0/3 & -- & -- & -- & diverged (10.1 km) \\
+Occlusion02 & 65.8 & failed & 3/3 & 0.155 & 0.24 & 0.449 &  \\
+Varying-illu01 & 72.2 & failed & 0/3 & -- & -- & -- & diverged (2.7 km) \\
+Varying-illu02 & 68.3 & failed & 0/3 & -- & -- & -- & diverged (13.0 km) \\
+Mean &  &  &  & 0.173 & 0.26 & 0.184 &  \\
+\midrule
+\multicolumn{8}{l}{\textit{Ground-Fusion++ on NTU VIRAL (img_skip 0): 9 of 9 sequences}} \\
+\midrule
+eee\_01 & 232.5 & failed & 3/3 & 0.320 & 0.14 & 0.119 &  \\
+eee\_02 & 170.9 & failed & 3/3 & 0.891 & 0.52 & 0.035 &  \\
+eee\_03 & 127.8 & failed & 3/3 & 0.132 & 0.10 & 0.070 &  \\
+nya\_01 & 160.0 & failed & 3/3 & 0.088 & 0.05 & 0.049 &  \\
+nya\_02 & 248.8 & failed & 3/3 & 0.143 & 0.06 & 0.074 &  \\
+nya\_03 & 315.2 & failed & 3/3 & 0.114 & 0.04 & 0.052 &  \\
+sbs\_01 & 202.1 & failed & 3/3 & 0.274 & 0.14 & 0.186 &  \\
+sbs\_02 & 183.3 & failed & 3/3 & 0.258 & 0.14 & 0.136 &  \\
+sbs\_03 & 198.3 & failed & 3/3 & 0.106 & 0.05 & 0.046 &  \\
+Mean &  &  &  & 0.258 & 0.14 & 0.085 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
