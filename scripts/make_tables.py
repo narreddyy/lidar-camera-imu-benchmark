@@ -101,7 +101,8 @@ def dataset_table(ds, summary):
             "rpe": (statistics.mean(c["rpe"][0] for c in cs), None), "runs": ""}
     okm = {a: c["ate"][0] for a, c in mean["cells"].items() if c}
     mean["best"] = min(okm, key=okm.get) if okm else None
-    supp = [s for s in rows if "_start" in s["sequence"] and parse(s["ate_rmse_m"])]
+    # only the benchmark algorithms; tuned variants and diagnosis runs (srlivo_exp_*) have their own table / none
+    supp = [s for s in rows if "_start" in s["sequence"] and parse(s["ate_rmse_m"]) and s["algorithm"] in ALGS]
     return algs, table, mean, failed_all, notes, mark, supp
 
 
