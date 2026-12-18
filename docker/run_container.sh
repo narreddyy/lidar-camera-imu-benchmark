@@ -20,6 +20,11 @@ CONFIG_DIR="${CONFIG_DIR:-$HOME/Documents/RATproject/configs}"
 
 # Already running? Open another shell in it (needed for roscore / algorithm / rosbag play).
 if docker ps --format '{{.Names}}' | grep -qx "$NAME"; then
+  # A container started before the image was rebuilt keeps the OLD image (e.g. no tuned workspaces).
+  if [ "$(docker inspect -f '{{.Image}}' "$NAME")" != "$(docker image inspect -f '{{.Id}}' "$IMAGE" 2>/dev/null)" ]; then
+    echo "WARNING: the running container '$NAME' uses an older version of $IMAGE (rebuilt since it started)."
+    echo "         Exit all its terminals, run   docker stop $NAME   and start this script again."
+  fi
   exec docker exec -it "$NAME" bash
 fi
 
