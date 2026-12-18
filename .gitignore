@@ -14,3 +14,7 @@ docker/build_log.txt
 # Python
 __pycache__/
 *.pyc
+
+# Docker build contexts made by the layer scripts
+docker/build_ntu/
+docker/build_tuned/
