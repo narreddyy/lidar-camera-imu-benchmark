@@ -26,7 +26,7 @@ Both scripts check that the source is the expected version and stop without chan
 
 | Variant | Config file | Value | Why |
 |---|---|---|---|
-| `srlivo_tuned` on M3DGR | `configs/srlivo_tuned/sr_livo/config/m3dgr_mid360.yaml` | `init_time: 0.5` | the start-up check must end before the robot starts moving; `m3dgr_imu_still_check.py` measures the still period of every sequence (the value is confirmed or lowered from its output) |
+| `srlivo_tuned` on M3DGR | `configs/srlivo_tuned/sr_livo/config/m3dgr_mid360.yaml` | `init_time: 0.5` | the check must use only the start of the bag, before the robot drives off. `m3dgr_imu_still_check.py` (replays SR-LIVO's check; Dynamic01 at 3 s gives 0.739, SR-LIVO's own log 0.734): at 0.5 s every sequence scores at most 0.283 (limit 0.6); the earliest failure is at 1.21 s (Dark04) |
 | `gf2_tuned` on NTU VIRAL | `configs/gf2_tuned/Ground-Fusion++/lio/config/ntu_viral.yaml` | `img_skip: 0` | use every camera image of a scan; images older than the scan are still dropped |
 
 SR-LIVO on NTU VIRAL and Ground-Fusion++ on M3DGR already work, so their tuned variants keep the original

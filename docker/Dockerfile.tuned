@@ -18,12 +18,16 @@ RUN mkdir -p src && cp -r /root/ws_srlivo/src/sr_livo src/ && \
     test -x devel/lib/sr_livo/livo_node
 
 # The launch file reads $(find groundfusion2)/../config/..., so the config folder is copied next to lio.
+# groundfusion2 expects the livox_ros_driver message headers in its OWN workspace, so the driver is
+# built here first (same order as the original image), then groundfusion2.
 WORKDIR /root/ws_gf2_tuned
 RUN mkdir -p "src/Ground-Fusion++" && \
+    cp -r /root/ws_gf2/src/livox_ros_driver src/ && \
     cp -r "/root/ws_gf2/src/Ground-Fusion++/lio" "/root/ws_gf2/src/Ground-Fusion++/config" "src/Ground-Fusion++/" && \
     python3 /root/rat_tuning/patch_gf2.py "src/Ground-Fusion++/lio" && \
     source /root/ws_gf2/devel/setup.bash && \
-    catkin_make -j${JOBS} -DCMAKE_BUILD_TYPE=Release && \
+    catkin_make -j${JOBS} -DCATKIN_WHITELIST_PACKAGES="livox_ros_driver" && \
+    catkin_make -j${JOBS} -DCATKIN_WHITELIST_PACKAGES="" -DCMAKE_BUILD_TYPE=Release && \
     test -x devel/lib/groundfusion2/groundfusion2_eskf
 
 WORKDIR /root

@@ -6,12 +6,11 @@ a small spread (src/eskfEstimator.cpp, initialization() + tryInit()):
     acc score = || per-axis variance of the accelerometer || * (G / |mean acc|)^2   must be <= 0.6
     gyr score = || per-axis variance of the gyroscope ||                              must be <= 0.5
 The variance is cumulative from the first sample (not a sliding window), with SR-LIVO's exact update.
-For each sequence this prints the accelerometer score over the first seconds, when the platform starts
-moving (score above 0.05), and when the check starts to fail. The cumulative score keeps passing for a
-short while after motion starts, but the gravity estimate is then already disturbed, so init_time must
-end before the motion starts, not only before the check fails.
+For each sequence this prints the accelerometer score over the first seconds and when the check starts
+to fail; then whether a chosen init_time passes on every sequence. (Vibration of the standing robot
+already gives scores of about 0.1-0.3, so a low score does not mean the platform is perfectly still.)
 
-Usage:  python3 m3dgr_imu_still_check.py ["/media/nishwanth/One Touch/RATdata/m3dgr"]
+Usage:  python3 m3dgr_imu_still_check.py ["/media/nishwanth/One Touch/RATdata/m3dgr"] [init_time, default 0.5]
 Needs:  pip install rosbags   (in requirements.txt)
 """
 import glob
@@ -26,7 +25,6 @@ TOPIC = "/livox/mid360/imu"        # Livox Mid-360 IMU in M3DGR; acceleration in
 G = 9.81
 MAX_ACC_VAR, MAX_GYR_VAR, MIN_INI_COUNT = 0.6, 0.5, 10
 REPORT_AT = [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
-MOVE_SCORE = 0.05   # acc score above this = the platform has started moving (still IMU noise is far below)
 
 
 def scores(bag):
@@ -61,10 +59,11 @@ def scores(bag):
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "/media/nishwanth/One Touch/RATdata/m3dgr"
+    init_time = float(sys.argv[2]) if len(sys.argv) > 2 else 0.5
     bags = sorted(b for b in glob.glob(os.path.join(root, "*", "*.bag")))
     if not bags:
         sys.exit(f"No bags found under {root}/<sequence>/<sequence>.bag")
-    head = "sequence         " + "".join(f"{f'{t:g} s':>9}" for t in REPORT_AT) + "   starts moving   check fails"
+    head = "sequence         " + "".join(f"{f'{t:g} s':>9}" for t in REPORT_AT) + f"   at init_time {init_time:g} s   check fails"
     print("Accelerometer score (limit 0.6) at each time; * = check fails\n" + head)
     longest = {}
     for bag in bags:
@@ -77,16 +76,20 @@ def main():
         for t in REPORT_AT:
             _, _, a, _ = min(s, key=lambda x: abs(x[0] - t))
             row += f"{a:8.3f}{'*' if a > MAX_ACC_VAR else ' '}"
-        move = next((x[0] for x in s if x[1] > MIN_INI_COUNT and x[2] > MOVE_SCORE), None)
         fail = next((x[0] for x in s if x[1] > MIN_INI_COUNT and (x[2] > MAX_ACC_VAR or x[3] > MAX_GYR_VAR)), None)
-        longest[seq] = move if move is not None else s[-1][0]
-        fmt = lambda v: f"{v:.2f} s" if v is not None else "  -   "
-        print(f"{seq:16}{row}   {fmt(move):>12}   {fmt(fail):>10}")
+        at = min(s, key=lambda x: abs(x[0] - init_time))
+        longest[seq] = (fail if fail is not None else s[-1][0], at[2], at[3])
+        fmt = lambda v: f"{v:.2f} s" if v is not None else "never "
+        print(f"{seq:16}{row}   {at[2]:10.3f}{'*' if at[2] > MAX_ACC_VAR else ' '}         {fmt(fail):>10}")
     if longest:
-        worst = min(longest.values())
-        print(f"\nShortest still period at the start: {worst:.2f} s ({min(longest, key=longest.get)}).")
-        print(f"One init_time for all M3DGR sequences should end before that: "
-              f"use {np.floor(worst * 0.8 * 10) / 10:.1f} s (80 % of it, rounded down).")
+        first = min(longest, key=lambda k: longest[k][0])
+        worst_acc = max(v[1] for v in longest.values())
+        worst_gyr = max(v[2] for v in longest.values())
+        ok = all(v[1] <= MAX_ACC_VAR and v[2] <= MAX_GYR_VAR for v in longest.values())
+        print(f"\nEarliest failure of the check: {longest[first][0]:.2f} s ({first}).")
+        print(f"init_time {init_time:g} s: highest accelerometer score {worst_acc:.3f} (limit {MAX_ACC_VAR}), "
+              f"highest gyroscope score {worst_gyr:.4f} (limit {MAX_GYR_VAR}) -> "
+              + ("passes on every sequence." if ok else "FAILS on at least one sequence."))
 
 
 if __name__ == "__main__":
