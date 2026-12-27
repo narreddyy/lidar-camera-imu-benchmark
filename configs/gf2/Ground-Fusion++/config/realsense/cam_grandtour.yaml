@@ -1,0 +1,18 @@
+%YAML:1.0
+---
+# GrandTour front-centre Alphasense camera after undistortion by scripts/grandtour_convert.py
+# (virtual pinhole camera, no distortion; original model: equidistant, from the dataset camera_info)
+model_type: PINHOLE
+camera_name: grandtour_alphasense_front_center
+image_width: 1440
+image_height: 1080
+distortion_parameters:
+   k1: 0.0
+   k2: 0.0
+   p1: 0.0
+   p2: 0.0
+projection_parameters:
+   fx: 700.0
+   fy: 700.0
+   cx: 719.5
+   cy: 539.5

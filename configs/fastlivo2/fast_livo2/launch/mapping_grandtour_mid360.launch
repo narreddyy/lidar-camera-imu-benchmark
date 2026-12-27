@@ -1,0 +1,18 @@
+<launch>
+<!-- GrandTour version of mapping_m3dgr_mid360.launch (same Livox Mid-360): same node, GrandTour config files.
+     The camera topic is the undistorted front-centre Alphasense image written by scripts/grandtour_convert.py;
+     FAST-LIVO2 reads raw images, so the compressed topic is republished raw (as for M3DGR). -->
+	<node name="image_transport_1" pkg="image_transport" type="republish" args="compressed in:=/boxi/alphasense/front_center/image_rect raw out:=/boxi/alphasense/front_center/image_rect" />
+
+	<arg name="rviz" default="true" />
+
+	<rosparam command="load" file="$(find fast_livo)/config/grandtour_mid360.yaml" />
+
+	<node pkg="fast_livo" type="fastlivo_mapping" name="laserMapping" output="screen">
+		<rosparam file="$(find fast_livo)/config/camera_pinhole_grandtour.yaml" />
+	</node>
+
+	<group if="$(arg rviz)">
+		<node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find fast_livo)/rviz_cfg/fast_livo2.rviz" />
+	</group>
+</launch>

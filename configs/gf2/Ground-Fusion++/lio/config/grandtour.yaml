@@ -1,0 +1,57 @@
+YAML: 1.0
+# GrandTour version of Ground-Fusion++'s lio/config/m3dgr.yaml (same LiDAR: Livox Mid-360).
+# Only lines marked CHANGED (GT) differ: topics and the LiDAR-IMU extrinsic (GrandTour tf_model.bag). Odometry = M3DGR.
+
+preprocess:
+  point_filter_num: 1
+  lidar_type: 1  # 1-AVIA 2-velodyne 3-ouster  4-robosense 5-pandar
+  blind: 0.1
+
+
+common:
+  imu_topic: /boxi/livox/imu   # CHANGED (GT): Mid-360 built-in IMU (M3DGR config used the RealSense IMU)
+  lid_topic: /boxi/livox/lidar_custom   # CHANGED (GT): Mid-360 as livox_ros_driver/CustomMsg
+  img_topic: /boxi/alphasense/front_center/image_rect/compressed   # CHANGED (GT)
+
+mapping:
+  extrinsic_est_en: true
+  # CHANGED (GT): LiDAR pose in the IMU frame, GrandTour T_livox_imu_livox_lidar (M3DGR: Mid-360 in the RealSense IMU frame)
+  extrinsic_T: [ -0.006885908, -0.024261864, 0.041740402 ]
+  extrinsic_R: [ 0.999945541, 0.010016579, -0.002929668, -0.010011072, 0.999948105, 0.001888484, 0.002948432, -0.001859052, 0.999993925 ]
+
+delay_time: 0.15
+
+odometry:
+  surf_res: 0.2
+  log_print: false
+  max_num_iteration: 10
+  # ct_icp
+  icpmodel: CT_POINT_TO_PLANE                    # Options: [CT_POINT_TO_PLANE, POINT_TO_PLANE]
+  size_voxel_map: 0.2                         # The voxel size of in the voxel map //0.2
+  min_distance_points: 0.05                     # 0.05
+  max_num_points_in_voxel: 20                 # The maximum number of points per voxel of the map
+  max_distance: 500.0                        # The threshold of the distance to suppress voxels from the map
+  weight_alpha: 0.9
+  weight_neighborhood: 0.1
+  max_dist_to_plane_icp: 0.3
+  init_num_frames: 20
+  voxel_neighborhood: 1
+  max_number_neighbors: 20
+  threshold_voxel_occupancy: 1
+  estimate_normal_from_neighborhood: true
+  min_number_neighbors: 20                    # The minimum number of neighbor points to define a valid neighborhood 20
+  power_planarity: 2.0
+  num_closest_neighbors: 1
+
+  sampling_rate: 1.
+  ratio_of_nonground: 2
+  max_num_residuals: 2000
+  min_num_residuals: 300
+  motion_compensation: CONSTANT_VELOCITY #NONE, CONSTANT_VELOCITY, ITERATIVE, CONTINUOUS
+  beta_location_consistency: 1.0  #1.0
+  beta_orientation_consistency: 1.0
+  beta_constant_velocity: 0.0
+  beta_small_velocity: 0.0
+
+  thres_translation_norm: 0.01            # m
+  thres_orientation_norm: 0.1             # deg

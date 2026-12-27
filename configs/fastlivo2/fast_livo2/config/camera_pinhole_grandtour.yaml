@@ -1,0 +1,14 @@
+# GrandTour front-centre Alphasense camera after undistortion by scripts/grandtour_convert.py
+# (virtual pinhole camera, no distortion). CHANGED from camera_pinhole_m3dgr.yaml: size and intrinsics only.
+cam_model: Pinhole
+cam_width: 1440
+cam_height: 1080
+scale: 0.5          # same as M3DGR (authors' value): images are processed at half resolution
+cam_fx: 700.0
+cam_fy: 700.0
+cam_cx: 719.5
+cam_cy: 539.5
+cam_d0: 0.0
+cam_d1: 0.0
+cam_d2: 0.0
+cam_d3: 0.0

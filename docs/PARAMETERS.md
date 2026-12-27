@@ -69,6 +69,49 @@ Authors' M3DGR config (`run_m3dgr.launch`) vs the NTU VIRAL config written from 
 
 Ground-Fusion++ fails on NTU VIRAL for a code reason (see [ANALYSIS.md](ANALYSIS.md)), not because of these values.
 
+## GrandTour (Livox Mid-360 on an ANYmal legged robot)
+
+No algorithm has a published GrandTour config. GrandTour uses the same LiDAR as M3DGR (Livox Mid-360 with its
+built-in IMU), so each algorithm runs its **M3DGR config** with only the sensor-specific values replaced
+(groups A–C above). Every value the authors tuned (group D/E) is the M3DGR value. Files: `configs/<alg>/.../grandtour*`,
+each changed line is marked `CHANGED (GT)` (FAST-LIVO2: `CHANGED`).
+
+Input conversion (`scripts/grandtour_convert.py`, formats only):
+
+| Data | GrandTour bag | Benchmark bag | Why |
+| --- | --- | --- | --- |
+| Mid-360 points | `PointCloud2`, absolute point time (ns) | `livox_ros_driver/CustomMsg` on `/boxi/livox/lidar_custom` | the Mid-360 configs of all three algorithms read `CustomMsg` (as M3DGR) |
+| Mid-360 IMU | `/boxi/livox/imu`, m/s² | unchanged | M3DGR's Mid-360 reports g; GrandTour is already in m/s², so SR-LIVO needs no conversion node here |
+| Camera | front-centre Alphasense, 1440×1080 colour, equidistant (fisheye) model | undistorted to a pinhole camera fx = fy = 700, cx = 719.5, cy = 539.5, same size | SR-LIVO supports only pinhole/radtan; one virtual camera for all missions |
+| Ground truth | Leica AP20 prism positions | `GT_<mission>.txt` (TUM, identity orientation) | position-only reference, evaluated like NTU VIRAL |
+
+Calibration (`tf_model.bag`) is identical in all 7 missions:
+
+| Transform | Translation (m) | Used as |
+| --- | --- | --- |
+| `T_livox_imu_livox_lidar` | (−0.0069, −0.0243, 0.0417), rotation 0.61° | LiDAR–IMU extrinsic of all three (M3DGR: (−0.011, −0.023, 0.044), identity) |
+| `T_livox_imu_alphasense_front_center` | (0.0591, −0.0216, 0.2193) | camera–IMU extrinsic (SR-LIVO, Ground-Fusion++ VIO); FAST-LIVO2 uses its inverse relative to the LiDAR (`Rcl`, `Pcl`) |
+| `T_livox_imu_prism` | (−0.0011, −0.0179, −0.0838) | prism lever arm in the evaluation (all three estimate the IMU frame) |
+
+The Mid-360 IMU reads −9.8 m/s² on z at rest: the sensor is mounted upside down on the payload. The algorithms
+take gravity from the IMU at start-up, so no setting changes.
+
+| Algorithm | Parameter | M3DGR | GrandTour | Group | Reason |
+| --- | --- | --- | --- | --- | --- |
+| all | topics | M3DGR topics | `/boxi/livox/lidar_custom`, `/boxi/livox/imu`, `/boxi/alphasense/front_center/image_rect` | A | dataset |
+| all | LiDAR–IMU and camera extrinsics, intrinsics, image size | M3DGR calibration | GrandTour calibration (tables above), 1440×1080 | A | dataset |
+| FAST-LIVO2 | `img_time_offset` | 0.1 s | 0.0 s | C | GrandTour cameras are hardware-synchronised (PTP) with the LiDAR; the D435i on M3DGR is not (same value as NTU VIRAL) |
+| SR-LIVO | `gravity_acc` | 9.794 | 9.81 | A | local gravity (Shanghai) vs standard value, as for NTU VIRAL |
+| SR-LIVO | IMU conversion node | on (g → m/s²) | off | A | GrandTour IMU is already in m/s² |
+| Ground-Fusion++ | IMU used | RealSense D435i IMU | Mid-360 IMU | A | the D435i is M3DGR's camera; GrandTour's Mid-360 IMU is the Mid-360-only setup of this study |
+| Ground-Fusion++ | `depth` (VIO) | 1 (RGB-D) | 0 | A | no depth image aligned to the Alphasense camera |
+| Ground-Fusion++ | `g_norm` (VIO) | 9.7944 | 9.81 | A | as above |
+| Ground-Fusion++ | depth republisher, `im_mesh` node | started | not started | – | no depth image; `im_mesh` only builds a mesh map (on M3DGR it listens to topics the bags do not have) |
+| all | `blind` | 0.8 / 0.1 / 0.1 m | unchanged (pending `scripts/grandtour_selfhit_check.py`) | B | the Mid-360 is upside down and may see the robot; only changed if returns from the robot are found |
+
+The tuned variants use the same GrandTour files plus their tuned keys (`init_time: 0.5` for SR-LIVO, `img_skip: 0`
+for Ground-Fusion++), exactly as on M3DGR and NTU VIRAL.
+
 ## Tuned variants (separate from the default results)
 
 The two combinations that fail with the authors' settings were rerun as separate variants (`srlivo_tuned`,

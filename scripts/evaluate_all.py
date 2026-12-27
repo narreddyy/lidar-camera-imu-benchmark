@@ -12,7 +12,8 @@ For each run folder results/<algorithm>/<sequence>/ it:
      (evo's default trans_part RPE depends on the body-frame orientation; the GT markers and the
       algorithms' IMUs are mounted with different rotations, which inflates trans_part RPE to >1 m.)
   4. marks failures and finds the reason in the run log
-NTU VIRAL only (same method as NTU's official viral_eval scripts):
+NTU VIRAL and GrandTour (same method as NTU's official viral_eval scripts; GrandTour's own guide
+(grand_tour_ros1 README) prescribes the same prism conversion):
   - the Leica ground truth is the position of a prism 0.4 m from the IMU, so each estimated pose is
     moved to the prism first: p_prism = p + R * t_prism, with t_prism from the dataset calibration
     (trans_B2prism.csv) expressed in the frame the algorithm estimates (see LEVER_ARM below);
@@ -36,11 +37,14 @@ import numpy as np
 
 DATA = os.environ.get("RAT_DATA", "/media/nishwanth/One Touch/RATdata")  # set RAT_DATA to use another folder
 RESULTS = os.path.join(DATA, "results")
-GT_DIRS = {"m3dgr": os.path.join(DATA, "m3dgr"), "ntu_viral": os.path.join(DATA, "ntu_viral")}
+GT_DIRS = {"m3dgr": os.path.join(DATA, "m3dgr"), "ntu_viral": os.path.join(DATA, "ntu_viral"),
+           "grandtour": os.path.join(DATA, "datasets", "grandtour")}  # GT_<mission>.txt from scripts/grandtour_convert.py
+PRISM_DATASETS = ("ntu_viral", "grandtour")  # ground truth = Leica prism positions
 
 # NTU VIRAL calibration: prism position in the body (VN100 IMU) frame, and horizontal lidar in the body frame
 NTU_B2PRISM = np.array([-0.293656, -0.012288, -0.273095])
 NTU_T_BODY_LIDAR = np.array([-0.050, 0.000, 0.055])  # rotation is identity
+GT_IMU2PRISM = np.array([-0.001055161, -0.017941355, -0.083763391])  # GrandTour prism in the livox_imu frame
 # Prism position in the frame each algorithm's pose refers to:
 #   FAST-LIVO2 and Ground-Fusion++ estimate the VN100 (/imu/imu) frame = NTU body frame
 #   SR-LIVO's official ntu.yaml uses the Ouster IMU with identity IMU-lidar extrinsic = lidar frame
@@ -48,6 +52,11 @@ LEVER_ARM = {
     ("ntu_viral", "fastlivo2"): NTU_B2PRISM,
     ("ntu_viral", "gf2"): NTU_B2PRISM,
     ("ntu_viral", "srlivo"): NTU_B2PRISM - NTU_T_BODY_LIDAR,
+    # GrandTour: all three algorithms estimate the Mid-360 IMU (livox_imu) frame. Prism position in that frame,
+    # T_livox_imu_prism from tf_model.bag (identical in all 7 missions, see calib_<mission>.yaml)
+    ("grandtour", "fastlivo2"): GT_IMU2PRISM,
+    ("grandtour", "srlivo"): GT_IMU2PRISM,
+    ("grandtour", "gf2"): GT_IMU2PRISM,
 }
 NTU_MAX_GAP = 0.1  # s, GT interpolation window (as viral_eval)
 
@@ -213,8 +222,9 @@ def main():
             else:
                 tmp = tempfile.mkdtemp()
                 ref, est, ate_raw = gt, tum, {}
-                if dataset == "ntu_viral":
-                    lever = LEVER_ARM.get((dataset, alg.replace("_tuned", "")))  # tuned: same frame
+                if dataset in PRISM_DATASETS:
+                    base_alg = re.sub(r"^smoke_", "", alg).replace("_tuned", "")  # tuned / smoke test: same frame
+                    lever = LEVER_ARM.get((dataset, base_alg))
                     (est, est_raw, ref), n_ok = prepare_ntu(gt, tum, lever, tmp)
                     row["lever_arm"] = " ".join(f"{v:.4f}" for v in lever) if lever is not None else "none"
                     if n_ok > 10:

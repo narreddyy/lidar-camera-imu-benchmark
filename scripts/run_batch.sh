@@ -10,17 +10,20 @@
 #   bash /root/data/scripts/run_batch.sh 3 "srlivo" "Dark03 Dark04"
 #   bash /root/data/scripts/run_batch.sh 1 "fastlivo2 gf2 srlivo" ntu     # all NTU VIRAL sequences
 #   bash /root/data/scripts/run_batch.sh 1 "gf2" "eee_03"                 # one NTU VIRAL sequence
-# The sequence list can be names, or the words m3dgr / ntu for a whole dataset.
+#   bash /root/data/scripts/run_batch.sh 3 "fastlivo2 gf2 srlivo" grandtour   # all 7 GrandTour missions
+# The sequence list can be names, or the words m3dgr / ntu / grandtour for a whole dataset.
 #
 # Time (0.5x playback): M3DGR about 5-6 min per run. NTU VIRAL 6-15 min per run, about 2 h per algorithm for all 9 sequences.
+# GrandTour 7-16 min per run, about 1.2 h per algorithm and repeat for all 7 missions.
 # Progress log: /root/results/batch_log.txt
 
 REPEATS="${1:-3}"
 ALGS="${2:-fastlivo2 gf2 srlivo}"
 M3DGR_SEQS="Dynamic01 Dynamic02 Occlusion01 Occlusion02 Varying-illu01 Varying-illu02 Dark03 Dark04"
 NTU_SEQS="eee_01 eee_02 eee_03 nya_01 nya_02 nya_03 sbs_01 sbs_02 sbs_03"
+GRANDTOUR_SEQS="SNOW-3 ETH-1 SPX-3 ICE-1 PIL-2 ALB-3 SBB-1"
 SEQS="${3:-m3dgr}"
-SEQS="${SEQS//m3dgr/$M3DGR_SEQS}"; SEQS="${SEQS//ntu/$NTU_SEQS}"
+SEQS="${SEQS//grandtour/$GRANDTOUR_SEQS}"; SEQS="${SEQS//m3dgr/$M3DGR_SEQS}"; SEQS="${SEQS//ntu/$NTU_SEQS}"
 RATE=0.5
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LOGB=/root/results/batch_log.txt
@@ -43,6 +46,7 @@ for RUN in $(seq 1 "$REPEATS"); do
       I=$((I+1))
       BAG="/root/data/m3dgr/$SEQ/$SEQ.bag"
       [ -f "$BAG" ] || BAG="/root/data/ntu_viral/$SEQ/$SEQ.bag"
+      [ -f "$BAG" ] || BAG="/root/data/datasets/grandtour/$SEQ/$SEQ.bag"
       ST="/root/results/$ALG/$SEQ/run${RUN}_status.txt"
       # skip runs already finished with the current setup (status files from the current script have config_overrides)
       if [ -f "$ST" ] && grep -q "^config_overrides:" "$ST"; then

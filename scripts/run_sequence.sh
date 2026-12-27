@@ -9,7 +9,9 @@
 #   bash /root/data/scripts/run_sequence.sh fastlivo2 /root/data/m3dgr/Dynamic01/Dynamic01.bag 1
 #   bash /root/data/scripts/run_sequence.sh srlivo /root/data/m3dgr/Dynamic01/Dynamic01.bag 1 0.5 5   (start 5 s into the bag)
 #   bash /root/data/scripts/run_sequence.sh gf2 /root/data/ntu_viral/eee_03/eee_03.bag 1
-# The dataset (M3DGR or NTU VIRAL) is detected from the bag path.
+#   bash /root/data/scripts/run_sequence.sh fastlivo2 /root/data/datasets/grandtour/SNOW-3/SNOW-3.bag 1
+# The dataset (M3DGR, NTU VIRAL or GrandTour) is detected from the bag path.
+# GrandTour bags are made by scripts/grandtour_convert.py.
 #
 # Output in /root/results/<algorithm>/<sequence>/ :
 #   run<N>_traj.bag    recorded trajectory topic
@@ -24,24 +26,31 @@ usage() { echo "Usage: bash run_sequence.sh <fastlivo2|srlivo|gf2|srlivo_tuned|g
 [ -n "$ALG" ] && [ -n "$BAG" ] || usage
 [ -f "$BAG" ] || { echo "Bag not found: $BAG"; exit 1; }
 
-# Dataset from the bag path: /root/data/m3dgr/... or /root/data/ntu_viral/...
+# Dataset from the bag path: /root/data/m3dgr/..., /root/data/ntu_viral/... or .../grandtour/...
 case "$BAG" in
   */m3dgr/*)     DATASET=m3dgr ;;
   */ntu_viral/*) DATASET=ntu_viral ;;
-  *) echo "Unknown dataset (bag must be under /root/data/m3dgr/ or /root/data/ntu_viral/): $BAG"; exit 1 ;;
+  */grandtour/*) DATASET=grandtour ;;
+  *) echo "Unknown dataset (bag must be under /root/data/m3dgr/, /root/data/ntu_viral/ or .../grandtour/): $BAG"; exit 1 ;;
 esac
 
 # Each algorithm uses the launch file and config its authors published for the dataset.
+# GrandTour has no published configs: each algorithm uses its M3DGR (same Mid-360) config with GrandTour
+# calibration and topics (configs/<alg>/.../grandtour*; docs/PARAMETERS.md lists every change).
+# PRE: a helper started before the algorithm (a full command).
 # IMUCONV=1: republish the Livox IMU in m/s^2 (only SR-LIVO on M3DGR, see imu_g_to_ms2.py).
 IMUCONV=0
 BASE="${ALG%_tuned}"   # srlivo_tuned -> srlivo; launch and topics are the same, only the build and config differ
 case "$DATASET:$BASE" in
   m3dgr:fastlivo2)     WS=/root/ws_fastlivo2;          PKG=fast_livo;     LAUNCH=mapping_m3dgr_mid360.launch; TOPIC=/aft_mapped_to_init; PRE="" ;;
-  m3dgr:srlivo)        WS=/root/ws_srlivo;             PKG=sr_livo;       LAUNCH=livo_m3dgr_mid360.launch;    TOPIC=/Odometry_after_opt; PRE="livox_repub mid360_repub.launch"; IMUCONV=1 ;;
+  m3dgr:srlivo)        WS=/root/ws_srlivo;             PKG=sr_livo;       LAUNCH=livo_m3dgr_mid360.launch;    TOPIC=/Odometry_after_opt; PRE="roslaunch livox_repub mid360_repub.launch"; IMUCONV=1 ;;
   m3dgr:gf2)           WS=/root/ws_gf2;                PKG=groundfusion2; LAUNCH=run_m3dgr.launch;            TOPIC=/laser_pose;         PRE="" ;;
   ntu_viral:fastlivo2) WS=/root/ws_fastlivo2_official; PKG=fast_livo;     LAUNCH=mapping_ouster_ntu.launch;   TOPIC=/aft_mapped_to_init; PRE="" ;;
   ntu_viral:srlivo)    WS=/root/ws_srlivo;             PKG=sr_livo;       LAUNCH=livo_ntu.launch;             TOPIC=/Odometry_after_opt; PRE="" ;;
   ntu_viral:gf2)       WS=/root/ws_gf2;                PKG=groundfusion2; LAUNCH=run_ntu_viral.launch;        TOPIC=/laser_pose;         PRE="" ;;
+  grandtour:fastlivo2) WS=/root/ws_fastlivo2;          PKG=fast_livo;     LAUNCH=mapping_grandtour_mid360.launch; TOPIC=/aft_mapped_to_init; PRE="" ;;
+  grandtour:srlivo)    WS=/root/ws_srlivo;             PKG=sr_livo;       LAUNCH=livo_grandtour_mid360.launch; TOPIC=/Odometry_after_opt; PRE="rosrun livox_repub livox_repub_online_node __name:=livox_repub_online_node _livox_raw_message_name:=/boxi/livox/lidar_custom _livox_points_message_name:=/livox/lidar" ;;
+  grandtour:gf2)       WS=/root/ws_gf2;                PKG=groundfusion2; LAUNCH=run_grandtour.launch;        TOPIC=/laser_pose;         PRE="" ;;
   *) usage ;;
 esac
 if [ "$ALG" != "$BASE" ]; then
@@ -110,7 +119,7 @@ if [ "$IMUCONV" = "1" ]; then
   PIDS+=($!)
 fi
 if [ -n "$PRE" ]; then
-  roslaunch $PRE >>"$LOG" 2>&1 &
+  $PRE >>"$LOG" 2>&1 &
   PIDS+=($!)
 fi
 roslaunch "$PKG" "$LAUNCH" rviz:=false >>"$LOG" 2>&1 &
