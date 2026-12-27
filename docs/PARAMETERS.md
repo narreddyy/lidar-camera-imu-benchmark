@@ -107,7 +107,7 @@ take gravity from the IMU at start-up, so no setting changes.
 | Ground-Fusion++ | `depth` (VIO) | 1 (RGB-D) | 0 | A | no depth image aligned to the Alphasense camera |
 | Ground-Fusion++ | `g_norm` (VIO) | 9.7944 | 9.81 | A | as above |
 | Ground-Fusion++ | depth republisher, `im_mesh` node | started | not started | – | no depth image; `im_mesh` only builds a mesh map (on M3DGR it listens to topics the bags do not have) |
-| all | `blind` | 0.8 / 0.1 / 0.1 m | unchanged (pending `scripts/grandtour_selfhit_check.py`) | B | the Mid-360 is upside down and may see the robot; only changed if returns from the robot are found |
+| all | `blind` | 0.8 / 0.1 / 0.1 m | unchanged | B | the Mid-360 is upside down, so it was checked whether it sees the robot (`scripts/grandtour_selfhit_check.py`, all 7 missions): no returns closer than 0.5 m in any mission (at most 0.28 %, ICE-1, a small hall). The only points that stay put in the sensor frame lie in one layer 0.88–0.93 m below the sensor at 1.2–1.9 m range: the ground ring under the steepest beams (constant walking height), not the robot. Nothing to remove |
 
 The tuned variants use the same GrandTour files plus their tuned keys (`init_time: 0.5` for SR-LIVO, `img_skip: 0`
 for Ground-Fusion++), exactly as on M3DGR and NTU VIRAL.

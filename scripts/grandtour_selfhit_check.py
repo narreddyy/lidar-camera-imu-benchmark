@@ -9,6 +9,11 @@ towards zero motion. `blind` (minimum range) removes them.
 Method: sample every 10th scan over the whole mission, put every point closer than 3 m into 5 cm voxels in the
 LiDAR frame, and count in how many sampled scans each voxel is hit. Scenery changes as the robot walks;
 the robot itself does not, so voxels hit in more than half of the scans are self-hits.
+Caution: the ground next to the robot also stays put in the sensor frame (constant walking height), so
+persistent voxels that all lie in one horizontal layer far below the sensor are ground, not robot.
+The robot body would show as returns closer than about 0.8 m; check the "closer than" lines first.
+Result on the 7 missions (2026-12-27): no returns closer than 0.5 m (at most 0.28 %, ICE-1, a small hall);
+every persistent voxel is the ground ring at z = +0.88..0.93 m (sensor upside down), so blind is unchanged.
 
 Usage (inside the container):
   python3 grandtour_selfhit_check.py /root/data/datasets/grandtour/SNOW-3 /root/data/datasets/grandtour/ICE-1 ...
@@ -63,6 +68,11 @@ def check(folder):
     hist, edges = np.histogram(rv, bins=np.arange(0, MAX_R + 0.25, 0.25))
     print("  range histogram of self-hit voxels: " + ", ".join("%.2f-%.2f: %d" % (edges[i], edges[i + 1], h)
                                                              for i, h in enumerate(hist) if h))
+    zs = centres[:, 2]
+    if zs.max() - zs.min() <= 0.15:
+        print("  all self-hit voxels lie in one horizontal layer (z %.2f .. %.2f m): this is the ground ring under the"
+              " steepest beams, which stays at the same place because the robot walks at a constant height;"
+              " it is not the robot" % (zs.min(), zs.max()))
     far = centres[np.argsort(rv)[-5:]]
     print("  farthest self-hit voxels (x, y, z in livox_lidar): " + "; ".join("(%.2f, %.2f, %.2f)" % tuple(c) for c in far))
     return name, float(rv.max())
