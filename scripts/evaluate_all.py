@@ -71,6 +71,8 @@ DIVERGED_M = 10.0  # ATE RMSE above this = diverged
 # Known failure messages in the logs -> readable reason
 REASONS = [
     (r"Too large noise of accelerometer", "IMU initialisation failed: no 3 s static period at the start"),
+    # Ground-Fusion++ static IMU initialisation (static_imu_init.cc): "accelerometer noise too large", "IMU degraded"
+    (r"加计测量噪声太大", "IMU start-up check failed (accelerometer noise too large at the start)"),
     (r"Wait more IMU measurements", "never initialised (waiting for IMU data)"),
     (r"pcl::IOException", "no map built (crashed while saving an empty map)"),
     (r"process has died", "a ROS node crashed"),
@@ -165,15 +167,15 @@ def prepare_ntu(gt_file, tum, lever, tmp):
     return paths, int(ok.sum())
 
 
-def failure_reason(log_path):
+def failure_reason(log_path, default="no poses published (see log)"):
     if not os.path.isfile(log_path):
-        return "no log"
+        return "no log" if default else None
     with open(log_path, errors="ignore") as f:
         text = f.read()
     for pattern, reason in REASONS:
         if re.search(pattern, text):
             return reason
-    return "no poses published (see log)"
+    return default
 
 
 def to_tum(bag, topic, tum):
@@ -250,6 +252,9 @@ def main():
                                rpe_rmse_1m=f"{rpe['rmse']:.4f}" if "rmse" in rpe else "")
                     if ate["rmse"] > DIVERGED_M:
                         row["status"], row["reason"] = "DIVERGED", f"ATE RMSE {ate['rmse']:.1f} m"
+                        why = failure_reason(os.path.join(folder, f"run{n}_log.txt"), default=None)
+                        if why:
+                            row["reason"] += f"; {why}"
         if row["status"] != "SUCCESS" and (dataset, alg) in NOT_SUITABLE:
             row["reason"] = NOT_SUITABLE[(dataset, alg)] + (f" ({row['reason']})" if row["reason"] else "")
         rows.append(row)
